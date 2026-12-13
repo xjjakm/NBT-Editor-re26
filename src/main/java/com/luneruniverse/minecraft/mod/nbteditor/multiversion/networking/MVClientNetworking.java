@@ -2,14 +2,10 @@ package com.luneruniverse.minecraft.mod.nbteditor.multiversion.networking;
 
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.DynamicRegistryManagerHolder;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
-import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
@@ -45,10 +41,7 @@ public class MVClientNetworking {
 	}
 	
 	public static void onPlayStart(ClientPacketListener networkHandler) {
-		Version.newSwitch()
-				.range("1.20.5", null, () -> DynamicRegistryManagerHolder.setClientManager(networkHandler))
-				.range(null, "1.20.4", () -> {})
-				.run();
+		DynamicRegistryManagerHolder.setClientManager(networkHandler);
 		
 		PlayNetworkStateEvents.Start.EVENT.invoker().onPlayStart(networkHandler);
 	}
@@ -58,29 +51,14 @@ public class MVClientNetworking {
 	public static void onPlayStop() {
 		PlayNetworkStateEvents.Stop.EVENT.invoker().onPlayStop();
 		
-		Version.newSwitch()
-				.range("1.20.5", null, () -> DynamicRegistryManagerHolder.setClientManager(null))
-				.range(null, "1.20.4", () -> {})
-				.run();
+		DynamicRegistryManagerHolder.setClientManager(null);
 	}
 	
 	private static final Map<Identifier, List<Consumer<MVPacket>>> listeners = new HashMap<>();
 	
 	@SuppressWarnings("deprecation")
 	public static void send(MVPacket packet) {
-		MVMisc.sendC2SPacket(Version.<ServerboundCustomPayloadPacket>newSwitch()
-				.range("1.20.2", null, () -> MVPacketCustomPayload.wrapC2S(packet))
-				.range(null, "1.20.1", () -> {
-					FriendlyByteBuf payload = new FriendlyByteBuf(Unpooled.buffer());
-					packet.write(payload);
-					try {
-						return ServerboundCustomPayloadPacket.class.getConstructor(Identifier.class, FriendlyByteBuf.class)
-								.newInstance(packet.getPacketId(), payload);
-					} catch (Exception e) {
-						throw new RuntimeException("Failed to create CustomPayloadC2SPacket", e);
-					}
-				})
-				.get());
+		MVMisc.sendC2SPacket(MVPacketCustomPayload.wrapC2S(packet));
 	}
 	
 	@SuppressWarnings("unchecked")

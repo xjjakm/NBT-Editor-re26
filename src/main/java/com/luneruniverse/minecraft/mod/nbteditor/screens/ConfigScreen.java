@@ -11,6 +11,7 @@ import com.luneruniverse.minecraft.mod.nbteditor.screens.configurable.*;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.containers.ClientChestScreen;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.widgets.CreativeTabWidget;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -23,6 +24,7 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -591,12 +593,23 @@ public class ConfigScreen extends TickableSupportingScreen {
 	}
 	
 	public void render(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
-		this.extractBackground(MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
+		MVDrawableHelper.renderBackground(this, MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
 		super.render(matrices, mouseX, mouseY, delta);
 	}
 	
 	public void onClose() {
 		minecraft.gui.setScreen(this.parent);
+	}
+	
+	@Override
+	public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
+		// 26.4 只把点击派发给第一个命中的子控件，而配置面板几乎铺满整个屏幕（包括完成按钮），
+		// 所以先让面板以外的控件（按钮等）获得点击，面板作为兜底
+		for (GuiEventListener child : children()) {
+			if (!(child instanceof ConfigPanel) && child.isMouseOver(mouseX, mouseY))
+				return Optional.of(child);
+		}
+		return super.getChildAt(mouseX, mouseY);
 	}
 	
 	@Override

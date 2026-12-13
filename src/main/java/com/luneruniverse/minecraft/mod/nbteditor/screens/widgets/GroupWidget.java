@@ -1,7 +1,11 @@
 package com.luneruniverse.minecraft.mod.nbteditor.screens.widgets;
 
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.*;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawable;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawableHelper;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVElement;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.OldEventBehavior;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.Tickable;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -9,8 +13,6 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import org.joml.Matrix3x2fStack;
 
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -121,9 +123,12 @@ public class GroupWidget extends AbstractContainerEventHandler implements MVDraw
 	}
 	
 	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		for (Renderable drawable : drawables)
-			drawable.extractRenderState(MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
+			MVDrawableHelper.render(drawable, matrices, mouseX, mouseY, delta);
 	}
 	
 	@Override
@@ -157,29 +162,19 @@ public class GroupWidget extends AbstractContainerEventHandler implements MVDraw
 		return MVElement.super.isFocused();
 	}
 	public boolean method_25401(double mouseX, double mouseY, double amount) {
-		return Version.<Boolean>newSwitch()
-				.range("1.20.2", null, () -> MVElement.super.method_25401(mouseX, mouseY, amount))
-				.range(null, "1.20.1", () -> super_mouseScrolled(mouseX, mouseY, amount))
-				.get();
+		return MVElement.super.method_25401(mouseX, mouseY, amount);
 	}
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double xAmount, double yAmount) {
 		return super.mouseScrolled(mouseX, mouseY, xAmount, yAmount);
 	}
-	private boolean super_mouseScrolled(double mouseX, double mouseY, double amount) {
-		try {
-			return (boolean) MethodHandles.privateLookupIn(GroupWidget.class, MethodHandles.lookup())
-					.findSpecial(AbstractContainerEventHandler.class, "method_25401",
-					MethodType.methodType(boolean.class, double.class, double.class, double.class),
-					GroupWidget.class).invoke(this, mouseX, mouseY, amount);
-		} catch (Throwable e) {
-			throw new RuntimeException("Error calling super.mouseScrolled", e);
-		}
-	}
 	
 	
 	
 	@Override
+	public NarrationPriority narrationPriority(net.minecraft.client.gui.narration.NarrationTrigger trigger) {
+		return NarrationPriority.NONE;
+	}
 	public NarrationPriority narrationPriority() {
 		return NarrationPriority.NONE;
 	}

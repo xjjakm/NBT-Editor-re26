@@ -387,10 +387,8 @@ public class MainUtil {
 	
 	
 	public static int[] getMousePos() {
-		double scale = client.getWindow().getGuiScale();
-		int x = (int) (client.mouseHandler.xpos() / scale);
-		int y = (int) (client.mouseHandler.ypos() / scale);
-		return new int[] {x, y};
+		return new int[] {(int) client.mouseHandler.getScaledXPos(client.getWindow()),
+				(int) client.mouseHandler.getScaledYPos(client.getWindow())};
 	}
 	
 	
@@ -446,7 +444,7 @@ public class MainUtil {
 	public static void fillShader(Matrix3x2fStack matrices, MVShader shader, int hueValue, int x, int y, int width, int height) {
 		GuiGraphicsExtractor context = MVDrawableHelper.getDrawContext(matrices);
 		context.guiRenderState.addGuiElement(new HSVColorAreaRenderState(
-				shader.getPipeline(),
+				net.minecraft.client.gui.GuiPipeline.of(shader::getPipeline),
 				TextureSetup.noTexture(),
 				new Matrix3x2f(matrices),
 				x, y, x + width, y + height,

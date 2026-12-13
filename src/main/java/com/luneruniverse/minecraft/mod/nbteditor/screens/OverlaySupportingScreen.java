@@ -93,7 +93,7 @@ public class OverlaySupportingScreen extends TickableSupportingScreen {
 			}
 			var c = MVDrawableHelper.getDrawContext(matrices);
 			c.fill(0,0,width,height,new Color(0,0,0,125).getRGB());
-			((Renderable) overlay).extractRenderState(c, mouseX, mouseY, delta);
+			MVDrawableHelper.render((Renderable) overlay, c, mouseX, mouseY, delta);
 			if (translated)
 				matrices.popMatrix();
 		}

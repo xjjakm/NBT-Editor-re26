@@ -73,7 +73,7 @@ public class DisplayScreen<L extends LocalNBT> extends LocalEditorScreen<L> {
 							init();
 						}));
 			}
-			addRenderableOnly(lore);
+			MVMisc.addRenderableOnly(this, lore);
 		} else
 			addWidget(nameFormatted);
 		

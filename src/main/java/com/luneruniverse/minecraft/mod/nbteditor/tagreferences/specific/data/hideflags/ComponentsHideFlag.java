@@ -1,14 +1,11 @@
 package com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.hideflags;
 
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVComponentType;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Reflection;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.TextInst;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.JukeboxPlayable;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -69,13 +66,15 @@ public class ComponentsHideFlag extends HideFlag {
 	public static final HideFlag UNBREAKABLE = registerMethodGetter("unbreakable",
 			DataComponents.UNBREAKABLE, Reflection.getClass("net.minecraft.class_9300"), "comp_2417", "method_58435");
 	public static final HideFlag MISC = register("misc",
-			(DataComponentType<?>) MVComponentType.HIDE_ADDITIONAL_TOOLTIP_1_20_5_1_21_4.getInternalValue(),
+			DataComponents.TOOLTIP_DISPLAY,
 			item -> item.has(DataComponents.TOOLTIP_DISPLAY),
 			(item, showInTooltip) -> {
-				if (showInTooltip && item.has(DataComponents.TOOLTIP_DISPLAY))
-					item.set(DataComponents.TOOLTIP_DISPLAY,new TooltipDisplay(item.get(DataComponents.TOOLTIP_DISPLAY).hideTooltip(),item.get(DataComponents.TOOLTIP_DISPLAY).hiddenComponents()));
+				TooltipDisplay display = item.get(DataComponents.TOOLTIP_DISPLAY);
+				if (showInTooltip && display != null)
+					item.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(display.splitLines(),
+							display.hideTooltip(), display.hiddenComponents()));
 				else
-					item.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
+					item.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, true, new LinkedHashSet<>()));
 			});
 	public static final HideFlag DYED_COLOR = registerMethodGetter("dyed_color",
 			DataComponents.DYED_COLOR, DyedItemColor.class, "comp_2385", "method_58422");
@@ -83,18 +82,8 @@ public class ComponentsHideFlag extends HideFlag {
 	// Was previously covered by MISC
 	public static final HideFlag STORED_ENCHANTMENTS = registerFieldGetter("stored_enchantments",
 			DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.class, "field_49390", "method_58449");
-	public static final HideFlag TRIM = Version.<HideFlag>newSwitch()
-			.range("1.21.0", null, () -> registerMethodGetter("trim",
-					DataComponents.TRIM, ArmorTrim.class, "comp_3181", "method_58421"))
-			.range("1.20.5", "1.20.6", () -> registerFieldGetter("trim",
-					DataComponents.TRIM, ArmorTrim.class, "field_49279", "method_58421"))
-			.get();
-	
-	public static final HideFlag JUKEBOX_PLAYABLE = Version.<HideFlag>newSwitch()
-			.range("1.21.0", "1.21.4", () -> registerMethodGetter("jukebox_playable",
-					DataComponents.JUKEBOX_PLAYABLE, JukeboxPlayable.class, "comp_2834", "method_60749"))
-			.range("1.20.5", "1.20.6", () -> null)
-			.get();
+	public static final HideFlag TRIM = registerMethodGetter("trim",
+			DataComponents.TRIM, ArmorTrim.class, "comp_3181", "method_58421");
 	
 	private final Component name;
 	private final DataComponentType<?> component;

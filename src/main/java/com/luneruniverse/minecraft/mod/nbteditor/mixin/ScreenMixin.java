@@ -2,7 +2,6 @@ package com.luneruniverse.minecraft.mod.nbteditor.mixin;
 
 import com.luneruniverse.minecraft.mod.nbteditor.misc.MixinLink;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVTextEvents;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.ImportScreen;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.widgets.CreativeTabWidget;
 import net.minecraft.client.Minecraft;
@@ -27,10 +26,7 @@ public class ScreenMixin {
 	}
 	@Inject(method = "init(II)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;init()V"), require = 0)
 	private void init(int width, int height, CallbackInfo ci) {
-		Version.newSwitch()
-				.range("1.19.4", null, () -> CreativeTabWidget.addCreativeTabs((Screen) (Object) this))
-				.range(null, "1.19.3", () -> {})
-				.run();
+		CreativeTabWidget.addCreativeTabs((Screen) (Object) this);
 	}
 	
 	@Inject(method = "onFilesDrop", at = @At("HEAD"))

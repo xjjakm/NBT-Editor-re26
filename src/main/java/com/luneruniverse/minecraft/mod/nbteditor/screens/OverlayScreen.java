@@ -59,7 +59,7 @@ public class OverlayScreen extends OverlaySupportingScreen {
 	@Override
 	protected void renderMain(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		if (parent != null)
-			parent.extractRenderState(MVDrawableHelper.getDrawContext(matrices), -314, -314, delta);
+			MVDrawableHelper.render(parent, matrices, -314, -314, delta);
 	}
 	
 }

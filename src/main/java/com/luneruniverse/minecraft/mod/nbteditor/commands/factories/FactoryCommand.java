@@ -1,7 +1,6 @@
 package com.luneruniverse.minecraft.mod.nbteditor.commands.factories;
 
 import com.luneruniverse.minecraft.mod.nbteditor.commands.ClientCommandGroup;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.FabricClientCommandSource;
 import com.luneruniverse.minecraft.mod.nbteditor.nbtreferences.NBTReference;
 import com.luneruniverse.minecraft.mod.nbteditor.nbtreferences.NBTReferenceFilter;
@@ -31,10 +30,7 @@ public class FactoryCommand extends ClientCommandGroup {
 				new UnbindSkullCommand(),
 				new UnbreakableCommand())));
 		
-		Version.newSwitch()
-				.range("1.20.5", null, () -> getChildren().add(new MaxStackSizeCommand()))
-				.range(null, "1.20.4", () -> {})
-				.run();
+		getChildren().add(new MaxStackSizeCommand());
 	}
 	
 	@Override

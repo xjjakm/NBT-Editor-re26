@@ -13,7 +13,6 @@
   ],
   "client": [
     "AbstractContainerMenuMixin",
-    "AbstractContainerScreenAccessor",
     "AbstractContainerScreenMixin",
     "BookViewScreenMixin",
     "ChatScreenAccessor",
@@ -23,11 +22,10 @@
     "CompoundTagMixin",
     "ConnectionMixin",
     "CreativeModeInventoryScreenMixin",
+    "DevUtilMixin",
     "EditBoxMixin",
-    "EnchantmentMixin",
     "GuiMixin",
     "IdMapMixin",
-    "ItemStackMixin",
     "KeyboardHandlerMixin",
     "LoadingOverlayMixin",
     "LocalPlayerMixin",
@@ -35,8 +33,8 @@
     "NativeImageMixin",
     "ScreenMixin",
     "ScreenshotMixin",
-    "StringTagVisitorAccessor",
-    "UtilMixin"
+    "SlotMixin",
+    "StringTagVisitorAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

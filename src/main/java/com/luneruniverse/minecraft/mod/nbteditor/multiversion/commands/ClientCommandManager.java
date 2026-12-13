@@ -16,7 +16,6 @@
 
 package com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands;
 
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -110,11 +109,7 @@ public final class ClientCommandManager {
 	public static void createDispatcher() {
 		final CommandDispatcher<FabricClientCommandSource> dispatcher = new CommandDispatcher<>();
 		ClientCommandInternals.setActiveDispatcher(dispatcher);
-		Object registryAccess = Version.newSwitch()
-				.range("1.20.5", null, () -> CommandBuildContext.simple(
-						MainUtil.client.getConnection().registryAccess(),
-						MainUtil.client.getConnection().enabledFeatures()))
-				.get();
+		Object registryAccess = CommandBuildContext.simple(MainUtil.client.getConnection().enabledFeatures());
 		ClientCommandRegistrationCallback.EVENT.invoker().register(dispatcher, registryAccess);
 		ClientCommandInternals.finalizeInit();
 	}

@@ -35,26 +35,27 @@ public class FancyConfirmScreen extends ConfirmScreen implements IgnoreCloseScre
 		super.init();
 	}
 	
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
+	
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
+		GuiGraphicsExtractor graphics = MVDrawableHelper.getDrawContext(matrices);
 		if (parent != null)
-			parent.extractRenderState(MVDrawableHelper.getDrawContext(matrices), -314, -314, delta);
+			MVDrawableHelper.render(parent, graphics, -314, -314, delta);
 		
 		matrices.pushMatrix();
 		matrices.translate(0.0f, 0.0f);
-		super.extractRenderState(MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
+		super.extractRenderState(graphics);
 		MainUtil.renderLogo(matrices);
 		matrices.popMatrix();
 	}
-
-	@Override
-	public final void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		extractRenderState(MVDrawableHelper.getMatrices(context), mouseX, mouseY, delta);
-	}
 	
 	@Override
-	public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+	public void extractBackground(GuiGraphicsExtractor context) {
 		if (MainUtil.client.level == null)
-			super.extractBackground(context, mouseX, mouseY, delta);
+			super.extractBackground(context);
 		else
 			extractTransparentBackground(context);
 	}

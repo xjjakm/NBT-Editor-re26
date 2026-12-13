@@ -7,7 +7,6 @@ import com.luneruniverse.minecraft.mod.nbteditor.misc.MixinLink;
 import net.minecraft.util.thread.BlockableEventLoop;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Group;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -20,15 +19,11 @@ import java.util.concurrent.CompletableFuture;
 public class BlockableEventLoopMixin {
 	private static final Cache<Runnable, Exception> stackTraces = CacheBuilder.newBuilder().weakKeys().build();
 	
-	// TODO(Ravel): remapper for org.spongepowered.asm.mixin.injection.Group is not implemented
-// TODO(Ravel): remapper for org.spongepowered.asm.mixin.injection.Group is not implemented
-    @Inject(method = "schedule", at = @At("HEAD"))
-	@Group(name = "send", min = 1)
+	@Inject(method = "schedule", at = @At("HEAD"))
 	private void send_new(Runnable runnable, CallbackInfo info) {
 		stackTraces.put(runnable, new Exception("Stack trace"));
 	}
 	@Inject(method = "submit(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;", at = @At("HEAD"), remap = false)
-	@Group(name = "send", min = 1)
 	private void submit(Runnable runnable, CallbackInfoReturnable<CompletableFuture<Void>> cir) {
 		stackTraces.put(runnable, new Exception("Stack trace"));
 	}

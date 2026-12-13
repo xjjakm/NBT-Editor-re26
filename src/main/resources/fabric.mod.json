@@ -41,6 +41,7 @@
   "accessWidener": "nbteditor.accesswidener",
 
   "depends": {
+    "minecraft": "26.4",
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
     "java": ">=25"
@@ -58,17 +59,16 @@
       }
     },
     "loom:injected_interfaces": {
-      "net/minecraft/class_4068": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/MVDrawableParent"],
-      "net/minecraft/class_437": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/MVScreenParent"],
-      "net/minecraft/class_342": ["com/luneruniverse/minecraft/mod/nbteditor/screens/InjectableTickable"],
-      "net/minecraft/class_364": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/MVElementParent"],
-      "net/minecraft/class_2945": ["com/luneruniverse/minecraft/mod/nbteditor/misc/ResetableDataTracker"],
-      "net/minecraft/class_2540": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/MVPacketByteBufParent"],
-      "net/minecraft/class_1799": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/nbt/manager/IntegratedNBTManager", "com/luneruniverse/minecraft/mod/nbteditor/multiversion/nbt/MVItemStackParent"],
-      "net/minecraft/class_2813": ["com/luneruniverse/minecraft/mod/nbteditor/packets/ClickSlotC2SPacketParent"],
-      "net/minecraft/class_2487": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/nbt/MVNbtCompoundParent"],
-      "net/minecraft/class_2483": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/nbt/MVAbstractNbtListParent"],
-      "net/minecraft/class_2514": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/nbt/MVAbstractNbtNumberParent"]
+      "net/minecraft/client/gui/components/Renderable": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/MVDrawableParent"],
+      "net/minecraft/client/gui/screens/Screen": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/MVScreenParent"],
+      "net/minecraft/client/gui/components/events/GuiEventListener": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/MVElementParent"],
+      "net/minecraft/network/syncher/SynchedEntityData": ["com/luneruniverse/minecraft/mod/nbteditor/misc/ResetableDataTracker"],
+      "net/minecraft/network/FriendlyByteBuf": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/MVPacketByteBufParent"],
+      "net/minecraft/world/item/ItemStack": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/nbt/manager/IntegratedNBTManager", "com/luneruniverse/minecraft/mod/nbteditor/multiversion/nbt/MVItemStackParent"],
+      "net/minecraft/network/protocol/game/ServerboundContainerClickPacket": ["com/luneruniverse/minecraft/mod/nbteditor/packets/ClickSlotC2SPacketParent"],
+      "net/minecraft/nbt/CompoundTag": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/nbt/MVNbtCompoundParent"],
+      "net/minecraft/nbt/CollectionTag": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/nbt/MVAbstractNbtListParent"],
+      "net/minecraft/nbt/NumericTag": ["com/luneruniverse/minecraft/mod/nbteditor/multiversion/nbt/MVAbstractNbtNumberParent"]
     }
   }
 }

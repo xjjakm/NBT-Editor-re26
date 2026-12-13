@@ -1,27 +1,15 @@
 package com.luneruniverse.minecraft.mod.nbteditor.clientchest;
 
-import com.mojang.brigadier.StringReader;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.IntTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.commands.arguments.selector.EntitySelectorParser;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.*;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.nbt.*;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.StringUtil;
-import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -72,7 +60,7 @@ public class ExtraDataFixes {
             private String getEntityId(String itemId) {
                 try {
                     if (BuiltInRegistries.ITEM.getValue(Identifier.parse(itemId)) instanceof SpawnEggItem i) {
-                        EntityType<?> t = i.getType(new ItemStack(i));
+                        EntityType<?> t = com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc.getEntityType(new ItemStack(i));
                         return BuiltInRegistries.ENTITY_TYPE.getKey(t).toString();
                     }
                 } catch (Exception e) {

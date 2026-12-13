@@ -9,6 +9,7 @@ import com.luneruniverse.minecraft.mod.nbteditor.screens.OverlaySupportingScreen
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
@@ -74,8 +75,11 @@ public class ImportPosWidget extends GroupWidget implements InitializableOverlay
 	}
 	
 	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
-		MainUtil.client.gui.screen().extractBackground(MVDrawableHelper.getDrawContext(matrices),mouseX, mouseY, delta);
+		MVDrawableHelper.renderBackground(MainUtil.client.gui.screen(), MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
 		super.extractRenderState(matrices, mouseX, mouseY, delta);
 		MVDrawableHelper.drawCenteredTextWithShadow(matrices, textRenderer, TextInst.translatable("nbteditor.nbt.import.pos"),
 				width / 2, height / 2 - textRenderer.lineHeight - 22, -1);

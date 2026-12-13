@@ -1,7 +1,6 @@
 package com.luneruniverse.minecraft.mod.nbteditor.multiversion.nbt.manager.components;
 
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Attempt;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.nbt.manager.NBTManager;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
 import com.mojang.serialization.Codec;
@@ -17,9 +16,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 
 public class ComponentBlockEntityNBTManager implements NBTManager<BlockEntity> {
 	
-	private static final Codec<DataComponentMap> BlockEntity_Components_CODEC = Version.<Codec<DataComponentMap>>newSwitch()
-			.range("1.21.5", null, () -> DataComponentMap.CODEC)
-			.get();
+	private static final Codec<DataComponentMap> BlockEntity_Components_CODEC = DataComponentMap.CODEC;
 
 	private static class sErrorReporter implements ProblemReporter {
 		public Problem lastError = null;

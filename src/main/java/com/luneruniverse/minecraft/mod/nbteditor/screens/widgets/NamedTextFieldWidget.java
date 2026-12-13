@@ -1,8 +1,9 @@
 package com.luneruniverse.minecraft.mod.nbteditor.screens.widgets;
 
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawableHelper;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVTextFieldWidget;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVTooltip;
-
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix3x2fStack;
@@ -39,6 +40,9 @@ public class NamedTextFieldWidget extends MVTextFieldWidget {
 	
 	
 	@Override
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+	    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		if (name != null && shouldShowName())
 			setSuggestion(value.isEmpty() ? name.getString() : null);

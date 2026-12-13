@@ -1,17 +1,12 @@
 package com.luneruniverse.minecraft.mod.nbteditor.containers;
 
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
-
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 public class DonkeyChestContainerIO implements ContainerIO<CompoundTag> {
 	
-	private static final boolean ITEMS_SHIFTED = Version.<Boolean>newSwitch()
-			.range("1.20.5", null, false)
-			.range(null, "1.20.4", true)
-			.get();
+	private static final boolean ITEMS_SHIFTED = false;
 	
 	private final boolean llama;
 	private final ContainerIO<CompoundTag> delegate;

@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.mod.nbteditor.multiversion.mixin;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.IdentifierInst;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVPacketByteBufParent;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Reflection;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import com.luneruniverse.minecraft.mod.nbteditor.server.ServerMVMisc;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
 import io.netty.buffer.ByteBuf;
@@ -18,9 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-
-import java.lang.invoke.MethodType;
-import java.util.function.Supplier;
 
 @Mixin(FriendlyByteBuf.class)
 public abstract class FriendlyByteBufMixin implements MVPacketByteBufParent {
@@ -64,14 +60,9 @@ public abstract class FriendlyByteBufMixin implements MVPacketByteBufParent {
 		writeIdentifier(key.identifier());
 	}
 	
-	private static final Supplier<Reflection.MethodInvoker> PacketByteBuf_writeNbt =
-			Reflection.getOptionalMethod(FriendlyByteBuf.class, "method_10794", MethodType.methodType(FriendlyByteBuf.class, CompoundTag.class));
 	@Override
 	public FriendlyByteBuf writeNbtCompound(CompoundTag element) {
-		return Version.<FriendlyByteBuf>newSwitch()
-				.range("1.20.2", null, () -> ((FriendlyByteBuf) (Object) this).writeNbt(element))
-				.range(null, "1.20.1", () -> PacketByteBuf_writeNbt.get().invoke(this, (CompoundTag) element))
-				.get();
+		return ((FriendlyByteBuf) (Object) this).writeNbt(element);
 	}
 	
 	@Override
@@ -85,23 +76,13 @@ public abstract class FriendlyByteBufMixin implements MVPacketByteBufParent {
 		writeDouble(vector.z());
 	}
 	
-	private static final Supplier<Reflection.MethodInvoker> PacketByteBuf_readItemStack =
-			Reflection.getOptionalMethod(FriendlyByteBuf.class, "method_10819", MethodType.methodType(ItemStack.class));
 	@Override
 	public ItemStack readItemStack() {
-		return Version.<ItemStack>newSwitch()
-				.range("1.20.5", null, () -> ServerMVMisc.packetCodecDecode(ItemStack.OPTIONAL_STREAM_CODEC, createRegistryByteBuf()))
-				.range(null, "1.20.4", () -> PacketByteBuf_readItemStack.get().invoke(this))
-				.get();
+		return ServerMVMisc.packetCodecDecode(ItemStack.OPTIONAL_STREAM_CODEC, createRegistryByteBuf());
 	}
-	private static final Supplier<Reflection.MethodInvoker> PacketByteBuf_writeItemStack =
-			Reflection.getOptionalMethod(FriendlyByteBuf.class, "method_10793", MethodType.methodType(FriendlyByteBuf.class, ItemStack.class));
 	@Override
 	public FriendlyByteBuf writeItemStack(ItemStack item) {
-		Version.newSwitch()
-				.range("1.20.5", null, () -> ServerMVMisc.packetCodecEncode(ItemStack.OPTIONAL_STREAM_CODEC, createRegistryByteBuf(), item))
-				.range(null, "1.20.4", () -> PacketByteBuf_writeItemStack.get().invoke(this, item))
-				.run();
+		ServerMVMisc.packetCodecEncode(ItemStack.OPTIONAL_STREAM_CODEC, createRegistryByteBuf(), item);
 		return (FriendlyByteBuf) (Object) this;
 	}
 	

@@ -9,6 +9,7 @@ import com.luneruniverse.minecraft.mod.nbteditor.util.TextUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.suggestion.Suggestions;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -33,7 +34,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
-public class MultiLineTextFieldWidget implements MVDrawable, MVElement, Tickable, NarratableEntry, io.github.reserveword.imblocker.common.gui.MinecraftFocusableWidget {
+public class MultiLineTextFieldWidget implements MVDrawable, MVElement, Tickable, NarratableEntry,
+		io.github.reserveword.imblocker.common.gui.mc.MinecraftFocusableWidget {
 	
 	private class FindAndReplaceWidget extends TranslatedGroupWidget {
 		private static String findValue = "";
@@ -271,36 +273,29 @@ public class MultiLineTextFieldWidget implements MVDrawable, MVElement, Tickable
 	
 	private SuggestingTextFieldWidget suggestor;
 
-	// ---- IMBlocker MinecraftFocusableWidget 实现 ----
-	// 直接实现接口，由 IMBlocker 调用我们
-
-	@Override
-	public boolean getPreferredState() {
-		return true;
-	}
-
+	// ---- IMBlocker ----
+	// 7.3.4(26.1+) 起该类迁到 common.gui.mc 包，见 E:\IMBlocker origin/26.1+ 分支
+	
 	@Override
 	public io.github.reserveword.imblocker.common.gui.Rectangle getBoundsAbs() {
 		return new io.github.reserveword.imblocker.common.gui.Rectangle(
-				io.github.reserveword.imblocker.common.gui.FocusContainer.MINECRAFT.getInternalGuiScale(),
-				x, y, width, height);
+				getInternalGuiScale(), x, y, width, height);
 	}
-
+	
 	@Override
 	public io.github.reserveword.imblocker.common.gui.Point getCaretPos() {
 		java.awt.Point widgetLocal = getXYPos(this.cursor);
-		double relX = widgetLocal.getX() - x;
-		double relY = widgetLocal.getY() - y - scroll;
 		return new io.github.reserveword.imblocker.common.gui.Point(
-				io.github.reserveword.imblocker.common.gui.FocusContainer.MINECRAFT.getInternalGuiScale(),
-				relX, relY);
+				getInternalGuiScale(),
+				widgetLocal.getX() - x,
+				widgetLocal.getY() - y - scroll);
 	}
-
+	
 	@Override
 	public int getFontHeight() {
 		return textRenderer.lineHeight;
 	}
-
+	
 	protected MultiLineTextFieldWidget(int x, int y, int width, int height, String text,
                                        Function<String, Component> formatter, boolean newLines, Consumer<String> onChange) {
 		if(newLines) text = MVMisc.stripInvalidChars(text, true);
@@ -446,6 +441,9 @@ public class MultiLineTextFieldWidget implements MVDrawable, MVElement, Tickable
 	}
 	
 	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		MVDrawableHelper.fill(matrices, x, y, x + width, y + height, bgColor);
 		
@@ -462,10 +460,7 @@ public class MultiLineTextFieldWidget implements MVDrawable, MVElement, Tickable
 			yOffset += textRenderer.lineHeight * 1.5;
 		}
 		
-		Version.newSwitch()
-				.range("1.20.0", null, () -> matrices.translate(0.0f, 0.0f))
-				.range(null, "1.19.4", () -> {})
-				.run();
+		matrices.translate(0.0f, 0.0f);
 		
 		renderHighlightsAbove(matrices, mouseX, mouseY, delta);
 		renderHighlight(matrices, getSelStart(), getSelEnd(), selColor);
@@ -1013,6 +1008,9 @@ public class MultiLineTextFieldWidget implements MVDrawable, MVElement, Tickable
 	
 	
 	@Override
+	public NarrationPriority narrationPriority(net.minecraft.client.gui.narration.NarrationTrigger trigger) {
+		return NarrationPriority.NONE;
+	}
 	public NarrationPriority narrationPriority() {
 		return NarrationPriority.NONE;
 	}
@@ -1024,19 +1022,8 @@ public class MultiLineTextFieldWidget implements MVDrawable, MVElement, Tickable
 	
 	@Override
 	public void onMultiFocusedSet(boolean focused, boolean prevFocused) {
-		if (focused == prevFocused)
-			return;
-
-		// IMBlocker MinecraftFocusableWidget 直接实现
-		var container = io.github.reserveword.imblocker.common.gui.FocusContainer.MINECRAFT;
-		try {
-			if (focused) {
-				container.requestFocus(this);
-			} else {
-				container.removeFocus(this);
-			}
-		} catch (Throwable ignored) {
-		}
+		if (focused != prevFocused)
+			imblocker$onFocusChanged(focused);
 	}
 	
 }

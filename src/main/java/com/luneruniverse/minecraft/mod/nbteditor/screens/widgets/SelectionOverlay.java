@@ -8,6 +8,7 @@ import com.luneruniverse.minecraft.mod.nbteditor.screens.OverlayScreen;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.OverlaySupportingScreen;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.CharacterEvent;
@@ -41,6 +42,9 @@ public class SelectionOverlay<T> extends GroupWidget implements InitializableOve
 			this.option = option;
 		}
 		@Override
+		public void extractRenderState(GuiGraphicsExtractor graphics) {
+		    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+		}
 		public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 			boolean hovered = isHovering(mouseX, mouseY);
 			boolean selected = SelectionOverlay.this.selected == option;
@@ -163,10 +167,13 @@ public class SelectionOverlay<T> extends GroupWidget implements InitializableOve
 	}
 	
 	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		matrices.pushMatrix();
 		matrices.translate(0.0f, 0.0f);
-		MainUtil.client.gui.screen().extractBackground(MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
+		MVDrawableHelper.renderBackground(MainUtil.client.gui.screen(), MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
 		MVDrawableHelper.drawCenteredTextWithShadow(matrices, MainUtil.client.font, title,
 				x + width / 2, y - 4 - MainUtil.client.font.lineHeight, -1);
 		super.extractRenderState(matrices, mouseX, mouseY, delta);

@@ -9,9 +9,6 @@ accessible field net/minecraft/client/gui/components/EditBox value Ljava/lang/St
 
 accessible method net/minecraft/client/gui/screens/Screen addRenderableWidget (Lnet/minecraft/client/gui/components/events/GuiEventListener;)Lnet/minecraft/client/gui/components/events/GuiEventListener;
 
-accessible method net/minecraft/client/gui/screens/MenuScreens register (Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V
-accessible class net/minecraft/client/gui/screens/MenuScreens$ScreenConstructor
-
 accessible field net/minecraft/client/gui/components/AbstractWidget x I
 accessible field net/minecraft/client/gui/components/AbstractWidget y I
 
@@ -26,7 +23,6 @@ accessible field net/minecraft/client/gui/components/EditBox formatters Ljava/ut
 
 accessible field net/minecraft/server/level/ServerPlayer server Lnet/minecraft/server/MinecraftServer;
 
-accessible field net/minecraft/client/gui/components/CommandSuggestions currentParse Lcom/mojang/brigadier/ParseResults;
 accessible field net/minecraft/client/gui/components/CommandSuggestions keepSuggestions Z
 accessible field net/minecraft/client/gui/components/CommandSuggestions suggestions Lnet/minecraft/client/gui/components/CommandSuggestions$SuggestionsList;
 accessible field net/minecraft/client/gui/components/CommandSuggestions commandUsage Ljava/util/List;
@@ -67,13 +63,11 @@ accessible field net/minecraft/client/renderer/LevelRenderer submitNodeStorage L
 
 accessible field net/minecraft/world/inventory/AbstractContainerMenu remoteCarried Lnet/minecraft/world/inventory/RemoteSlot;
 
-accessible field net/minecraft/world/item/BoatItem entityType Lnet/minecraft/world/entity/EntityType;
 
 accessible method net/minecraft/client/gui/components/CommandSuggestions updateUsageInfo (Lcom/mojang/brigadier/ParseResults;Lcom/mojang/brigadier/suggestion/Suggestions;)V
 
 accessible method net/minecraft/client/gui/screens/Screen defaultHandleGameClickEvent (Lnet/minecraft/network/chat/ClickEvent;Lnet/minecraft/client/Minecraft;Lnet/minecraft/client/gui/screens/Screen;)V
 
-accessible method net/minecraft/core/Holder$Reference boundTags ()Ljava/util/Set;
 
 # Private in older versions
 accessible method net/minecraft/network/chat/TextColor formatValue ()Ljava/lang/String;

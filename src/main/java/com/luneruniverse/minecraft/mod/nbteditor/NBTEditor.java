@@ -1,7 +1,6 @@
 package com.luneruniverse.minecraft.mod.nbteditor;
 
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.DynamicRegistryManagerHolder;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.networking.MVNetworking;
 import com.luneruniverse.minecraft.mod.nbteditor.packets.*;
 import com.luneruniverse.minecraft.mod.nbteditor.server.NBTEditorServer;
@@ -67,10 +66,7 @@ public class NBTEditor implements ModInitializer {
 		
 		SERVER = new NBTEditorServer();
 		
-		Version.newSwitch()
-				.range("1.20.5", null, () -> ServerLifecycleEvents.SERVER_STARTING.register(DynamicRegistryManagerHolder::setServerManager))
-				.range(null, "1.20.4", () -> {})
-				.run();
+		ServerLifecycleEvents.SERVER_STARTING.register(DynamicRegistryManagerHolder::setServerManager);
 	}
 	
 }

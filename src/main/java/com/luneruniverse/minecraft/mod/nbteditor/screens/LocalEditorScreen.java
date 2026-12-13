@@ -130,7 +130,7 @@ public abstract class LocalEditorScreen<L extends LocalNBT> extends OverlaySuppo
 
 	@Override
 	public final void renderMain(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
-		super.extractBackground(MVDrawableHelper.getDrawContext(matrices),mouseX,mouseY,delta);
+		MVDrawableHelper.renderBackground(this, MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
 		preRenderEditor(matrices, mouseX, mouseY, delta);
 		super.renderMain(matrices, mouseX, mouseY, delta);
 		renderEditor(matrices, mouseX, mouseY, delta);

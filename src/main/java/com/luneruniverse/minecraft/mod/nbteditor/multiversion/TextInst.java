@@ -8,7 +8,6 @@ import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.chat.MutableComponent;
 import org.jetbrains.annotations.Nullable;
 
 public class TextInst {
@@ -17,17 +16,10 @@ public class TextInst {
 		return Component.nullToEmpty(msg);
 	}
 	public static EditableText literal(String msg) {
-		return new EditableText(Version.<MutableComponent>newSwitch()
-				.range("1.19.0", null, () -> Component.literal(msg))
-				.range(null, "1.18.2", () -> Reflection.newInstance("net.minecraft.class_2585", new Class[] {String.class}, msg)) // new LiteralText(msg)
-				.get());
+		return new EditableText(Component.literal(msg));
 	}
 	public static EditableText translatable(String key, Object... args) {
-		return new EditableText(Version.<MutableComponent>newSwitch()
-				.range("1.20.3", null, () -> Component.translatableEscape(key, args))
-				.range("1.19.0", "1.20.2", () -> Component.translatable(key, args))
-				.range(null, "1.18.2", () -> Reflection.newInstance("net.minecraft.class_2588", new Class[] {String.class, Object[].class}, key, args)) // new TranslatableText(key, args)
-				.get());
+		return new EditableText(Component.translatableEscape(key, args));
 	}
 	
 	public static EditableText copy(Component text) {
@@ -46,51 +38,26 @@ public class TextInst {
 	 * <strong>CONSIDER USING {@link TextUtil#fromStringSafely(String, boolean)}</strong>
 	 */
 	public static @Nullable Component fromString(String str, boolean eitherFormat) throws IllegalArgumentException {
-		return Version.<Component>newSwitch()
-				.range("1.21.5", null, () -> {
-					IllegalArgumentException wrapper;
-					try {
-						return fromSNbt(str);
-					} catch (CommandSyntaxException | NbtFormatException e) {
-						wrapper = new IllegalArgumentException("Failed to parse text");
-						wrapper.addSuppressed(e);
-						if (!eitherFormat)
-							throw wrapper;
-					}
-					
-					try {
-						return fromJson(str);
-					} catch (JsonParseException e) {
-						wrapper.addSuppressed(e);
-						throw wrapper;
-					}
-				})
-				.range(null, "1.21.4", () -> {
-					IllegalArgumentException wrapper;
-					try {
-						return fromJson(str);
-					} catch (JsonParseException e) {
-						wrapper = new IllegalArgumentException("Failed to parse text");
-						wrapper.addSuppressed(e);
-						if (!eitherFormat)
-							throw wrapper;
-					}
-					
-					try {
-						return fromSNbt(str);
-					} catch (CommandSyntaxException | NbtFormatException e) {
-						wrapper.addSuppressed(e);
-						throw wrapper;
-					}
-				})
-				.get();
+		IllegalArgumentException wrapper;
+		try {
+			return fromSNbt(str);
+		} catch (CommandSyntaxException | NbtFormatException e) {
+			wrapper = new IllegalArgumentException("Failed to parse text");
+			wrapper.addSuppressed(e);
+			if (!eitherFormat)
+				throw wrapper;
+		}
+		
+		try {
+			return fromJson(str);
+		} catch (JsonParseException e) {
+			wrapper.addSuppressed(e);
+			throw wrapper;
+		}
 	}
 	public static String toString(Component text) throws IllegalArgumentException {
 		try {
-			return Version.<String>newSwitch()
-					.range("1.21.5", null, () -> toSNbt(text))
-					.range(null, "1.21.4", () -> toJson(text))
-					.get();
+			return toSNbt(text);
 		} catch (NbtFormatException | JsonParseException e) {
 			throw new IllegalArgumentException("Failed to stringify text", e);
 		}
@@ -98,24 +65,14 @@ public class TextInst {
 	
 	public static @Nullable Component fromMinecraft(Tag mc) throws IllegalArgumentException {
 		try {
-			return Version.<Component>newSwitch()
-					.range("1.21.5", null, () -> fromNbt(mc))
-					.range(null, "1.21.4", () -> {
-						if (!(mc instanceof StringTag mcStr))
-							throw new IllegalArgumentException("Failed to parse text: not a string");
-						return fromJson(MVMisc.value(mcStr));
-					})
-					.get();
+			return fromNbt(mc);
 		} catch (NbtFormatException | JsonParseException e) {
 			throw new IllegalArgumentException("Failed to parse text", e);
 		}
 	}
 	public static Tag toMinecraft(Component text) throws IllegalArgumentException {
 		try {
-			return Version.<Tag>newSwitch()
-					.range("1.21.5", null, () -> toNbt(text))
-					.range(null, "1.21.4", () -> StringTag.valueOf(toJson(text)))
-					.get();
+			return toNbt(text);
 		} catch (NbtFormatException | JsonParseException e) {
 			throw new IllegalArgumentException("Failed to stringify text", e);
 		}
@@ -150,15 +107,11 @@ public class TextInst {
 	}
 
 	public static @Nullable Component fromJson(String json) throws JsonParseException {
-		return Version.<Component>newSwitch()
-				.range("1.20.5", null, () -> asText(json))
-				.get();
+		return asText(json);
 	}
 
 	public static String toJson(Component text) throws JsonParseException {
-		return Version.<String>newSwitch()
-				.range("1.20.5", null, () -> textToJson(text))
-				.get();
+		return textToJson(text);
 	}
 	
 	public static Component fromNbt(Tag nbt) throws NbtFormatException {

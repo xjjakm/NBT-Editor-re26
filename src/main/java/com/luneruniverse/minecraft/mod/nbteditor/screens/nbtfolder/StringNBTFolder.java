@@ -1,5 +1,15 @@
 package com.luneruniverse.minecraft.mod.nbteditor.screens.nbtfolder;
 
+import com.luneruniverse.minecraft.mod.nbteditor.misc.MixinLink;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc;
+import com.luneruniverse.minecraft.mod.nbteditor.screens.NBTEditorScreen;
+import com.luneruniverse.minecraft.mod.nbteditor.screens.NBTValue;
+import com.luneruniverse.minecraft.mod.nbteditor.util.StringJsonWriterQuoted;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -7,24 +17,9 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
-import com.luneruniverse.minecraft.mod.nbteditor.misc.MixinLink;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
-import com.luneruniverse.minecraft.mod.nbteditor.screens.NBTEditorScreen;
-import com.luneruniverse.minecraft.mod.nbteditor.screens.NBTValue;
-import com.luneruniverse.minecraft.mod.nbteditor.util.StringJsonWriterQuoted;
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-
-import net.minecraft.nbt.Tag;
-import net.minecraft.nbt.StringTag;
-
 public class StringNBTFolder implements NBTFolder<StringTag> {
 	
-	public static final boolean JSON = Version.<Boolean>newSwitch()
-			.range("1.21.5", null, false)
-			.range(null, "1.21.4", true)
-			.get();
+	public static final boolean JSON = false;
 	
 	private final Supplier<StringTag> get;
 	private final Consumer<StringTag> set;

@@ -3,7 +3,6 @@ package com.luneruniverse.minecraft.mod.nbteditor.screens.factories;
 import com.luneruniverse.minecraft.mod.nbteditor.localnbt.LocalItem;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVRegistry;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.TextInst;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import com.luneruniverse.minecraft.mod.nbteditor.nbtreferences.itemreferences.ItemReference;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.LocalEditorScreen;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.configurable.*;
@@ -79,11 +78,7 @@ public class EnchantmentsScreen extends LocalEditorScreen<LocalItem> {
 						name -> allEnchantments.get(sortedDisplayNameToId.getOrDefault(name, name)).value().canEnchant(inputItem),
 						name -> name + " (" + sortedDisplayNameToId.getOrDefault(name, name) + ")")));
 		entry.setConfigurable("level", new ConfigItem<>(TextInst.translatable("nbteditor.enchantments.level"),
-				ConfigValueNumber.forInt(1, 1, 1,
-						Version.<Integer>newSwitch()
-								.range("1.17.1", null, 255)
-								.range(null, "1.17", 32767)
-								.get())));
+				ConfigValueNumber.forInt(1, 1, 1, 255)));
 		config = new ConfigList(TextInst.translatable("nbteditor.enchantments"), false, entry);
 
 		ItemTagReferences.ENCHANTMENTS.get(localNBT.getEditableItem()).enchants().forEach(enchant -> {

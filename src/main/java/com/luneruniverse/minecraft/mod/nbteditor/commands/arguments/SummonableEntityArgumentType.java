@@ -1,10 +1,5 @@
 package com.luneruniverse.minecraft.mod.nbteditor.commands.arguments;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVRegistry;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -12,10 +7,14 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 public class SummonableEntityArgumentType implements ArgumentType<EntityType<?>> {
 	private static final Collection<String> EXAMPLES = Arrays.asList("minecraft:pig", "cow");
@@ -31,7 +30,7 @@ public class SummonableEntityArgumentType implements ArgumentType<EntityType<?>>
 	
 	@Override
 	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-		return SharedSuggestionProvider.suggestResource(MVRegistry.ENTITY_TYPE.getEntrySet().stream()
+		return SuggestionContext.suggestResource(MVRegistry.ENTITY_TYPE.getEntrySet().stream()
 				.filter(entry -> entry.getValue().canSummon()).map(Map.Entry::getKey), builder);
 	}
 	

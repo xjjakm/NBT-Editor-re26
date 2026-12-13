@@ -147,26 +147,22 @@ public class LocalEntity implements LocalNBT {
 			else if (entityType == EntityTypes.PAINTING)
 				output = new ItemStack(Items.PAINTING);
 			else {
-				output = Version.<ItemStack>newSwitch()
-						.range("1.20.3", null, () -> {
-							if (entityType == EntityTypes.COMMAND_BLOCK_MINECART)
-								return new ItemStack(Items.COMMAND_BLOCK_MINECART);
-							if (entityType == EntityTypes.FURNACE_MINECART)
-								return new ItemStack(Items.FURNACE_MINECART);
-							if (entityType == EntityTypes.MINECART)
-								return new ItemStack(Items.MINECART);
-							if (entityType == EntityTypes.CHEST_MINECART)
-								return new ItemStack(Items.CHEST_MINECART);
-							if (entityType == EntityTypes.HOPPER_MINECART)
-								return new ItemStack(Items.HOPPER_MINECART);
-							if (entityType == EntityTypes.TNT_MINECART)
-								return new ItemStack(Items.TNT_MINECART);
-							if (getCachedEntity() instanceof AbstractBoat)
-								return new ItemStack(MVMisc.getBoatItem(entityType, nbt));
-							return new ItemStack(Items.PIG_SPAWN_EGG);
-						})
-						.range(null, "1.20.2", () -> new ItemStack(Items.PIG_SPAWN_EGG))
-						.get();
+				if (entityType == EntityTypes.COMMAND_BLOCK_MINECART)
+					output = new ItemStack(Items.COMMAND_BLOCK_MINECART);
+				else if (entityType == EntityTypes.FURNACE_MINECART)
+					output = new ItemStack(Items.FURNACE_MINECART);
+				else if (entityType == EntityTypes.MINECART)
+					output = new ItemStack(Items.MINECART);
+				else if (entityType == EntityTypes.CHEST_MINECART)
+					output = new ItemStack(Items.CHEST_MINECART);
+				else if (entityType == EntityTypes.HOPPER_MINECART)
+					output = new ItemStack(Items.HOPPER_MINECART);
+				else if (entityType == EntityTypes.TNT_MINECART)
+					output = new ItemStack(Items.TNT_MINECART);
+				else if (getCachedEntity() instanceof AbstractBoat)
+					output = new ItemStack(MVMisc.getBoatItem(entityType, nbt));
+				else
+					output = new ItemStack(Items.PIG_SPAWN_EGG);
 			}
 		}
 		
@@ -180,14 +176,7 @@ public class LocalEntity implements LocalNBT {
 			if (entityType == EntityTypes.ITEM_FRAME || entityType == EntityTypes.GLOW_ITEM_FRAME ||
 					entityType == EntityTypes.PAINTING) {
 				nbt.remove("Rotation");
-				Version.newSwitch()
-						.range("1.21.5", null, () -> nbt.remove("block_pos"))
-						.range(null, "1.21.4", () -> {
-							nbt.remove("TileX");
-							nbt.remove("TileY");
-							nbt.remove("TileZ");
-						})
-						.run();
+				nbt.remove("block_pos");
 				if (entityType == EntityTypes.PAINTING)
 					nbt.remove("facing");
 				else

@@ -9,7 +9,6 @@ import com.luneruniverse.minecraft.mod.nbteditor.screens.LocalEditorScreen;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.configurable.*;
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.ItemTagReferences;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
-
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -19,7 +18,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.TypedEntityData;
 import org.joml.Matrix3x2fStack;
 
@@ -80,7 +78,7 @@ public class SpawnEggAttributesScreen extends LocalEditorScreen<LocalItem> {
 		super(TextInst.translatable("nbteditor.spawn_egg_attributes"), ref);
 		
 		this.itemStack = localNBT.getEditableItem();
-		this.entityType = SpawnEggItem.getType(itemStack);
+		this.entityType = com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc.getEntityType(itemStack);
 		
 		TypedEntityData<EntityType<?>> entityData = itemStack.get(DataComponents.ENTITY_DATA);
 		this.entityNbt = (entityData != null) ? entityData.getUnsafe().copy() : new CompoundTag();
@@ -277,7 +275,7 @@ public class SpawnEggAttributesScreen extends LocalEditorScreen<LocalItem> {
 	@Override
 	protected void onAfterSave() {
 		TypedEntityData<EntityType<?>> entityData = itemStack.get(DataComponents.ENTITY_DATA);
-		this.entityType = SpawnEggItem.getType(itemStack);
+		this.entityType = com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc.getEntityType(itemStack);
 		this.entityNbt = (entityData != null) ? entityData.getUnsafe().copy() : new CompoundTag();
 		
 		rebuildConfig();

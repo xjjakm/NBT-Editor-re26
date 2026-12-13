@@ -4,7 +4,7 @@ import com.luneruniverse.minecraft.mod.nbteditor.screens.widgets.SuggestingTextF
 import com.mojang.brigadier.context.SuggestionContext;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Mixin;
@@ -40,7 +40,7 @@ public class CommandSuggestionsMixin {
 
     @Inject(method = "fillNodeUsage", at = @At("HEAD"), cancellable = true)
 	@Group(name = "showUsages", min = 1)
-	private void showUsages(SuggestionContext<ClientSuggestionProvider> suggestionContext, Style usageFormat, CallbackInfoReturnable<List<FormattedCharSequence>> cir) {
+	private void showUsages(SuggestionContext<ClientSuggestionContext> suggestionContext, Style usageFormat, CallbackInfoReturnable<List<FormattedCharSequence>> cir) {
 		if (!(input instanceof SuggestingTextFieldWidget))
 			return;
 		

@@ -4,6 +4,7 @@ import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawable;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawableHelper;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVElement;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.configurable.ConfigPath;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -58,6 +59,9 @@ public abstract class Panel<T extends Renderable & GuiEventListener> implements 
 	}
 	
 	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		updateMousePos(mouseX, mouseY);
 		
@@ -70,7 +74,7 @@ public abstract class Panel<T extends Renderable & GuiEventListener> implements 
 			
 			matrices.pushMatrix();
 			matrices.translate(pos.x() + x, pos.y() + y + scroll);
-			element.extractRenderState(MVDrawableHelper.getDrawContext(matrices), mouseX - pos.x() - x, mouseY - pos.y() - y - scroll, delta);
+			MVDrawableHelper.render(element, matrices, mouseX - pos.x() - x, mouseY - pos.y() - y - scroll, delta);
 			matrices.popMatrix();
 		}
 		

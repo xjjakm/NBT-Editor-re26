@@ -108,7 +108,7 @@ public class ImportScreen extends OverlaySupportingScreen {
 		dataVersion.setValid(dataVersion.getValue().isEmpty() ||
 				Version.getDataVersion(dataVersion.getValue()).filter(value -> value <= Version.getDataVersion()).isPresent());
 		
-		this.extractBackground(MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
+		MVDrawableHelper.renderBackground(this, MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
 		super.renderMain(matrices, mouseX, mouseY, delta);
 		for (int i = 0; i < msg.size(); i++)
 			MVDrawableHelper.drawText(matrices, font, msg.get(i), 16, 64 + font.lineHeight * i, -1, true);

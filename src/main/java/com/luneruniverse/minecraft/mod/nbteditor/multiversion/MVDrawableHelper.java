@@ -3,22 +3,18 @@ package com.luneruniverse.minecraft.mod.nbteditor.multiversion;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3x2fStack;
 
-import java.lang.invoke.MethodType;
 import java.util.List;
-import java.util.function.Supplier;
 
 public class MVDrawableHelper {
 	
@@ -33,9 +29,34 @@ public class MVDrawableHelper {
 	}
 
 	public static void render(Renderable caller, Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
-		Version.newSwitch()
-				.range("1.20.0", null, () -> caller.extractRenderState(MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta))
-				.run();
+		GuiGraphicsExtractor graphics = getDrawContext(matrices);
+		withMouse(graphics, mouseX, mouseY, () -> caller.extractRenderState(graphics));
+	}
+	public static void render(Renderable caller, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		render(caller, MVDrawableHelper.getMatrices(graphics), mouseX, mouseY, delta);
+	}
+
+	public static void withMouse(GuiGraphicsExtractor graphics, int mouseX, int mouseY, Runnable render) {
+		com.luneruniverse.minecraft.mod.nbteditor.mixin.toggled.GuiGraphicsExtractorAccessor accessor =
+				(com.luneruniverse.minecraft.mod.nbteditor.mixin.toggled.GuiGraphicsExtractorAccessor) graphics;
+		int prevX = accessor.nbteditor$getMouseX();
+		int prevY = accessor.nbteditor$getMouseY();
+		try {
+			accessor.nbteditor$setMouseX(mouseX);
+			accessor.nbteditor$setMouseY(mouseY);
+			render.run();
+		} finally {
+			accessor.nbteditor$setMouseX(prevX);
+			accessor.nbteditor$setMouseY(prevY);
+		}
+	}
+
+	public static void renderBackground(Screen screen, GuiGraphicsExtractor graphics,
+			int mouseX, int mouseY, float delta) {
+		screen.extractBackground(graphics);
+	}
+	public static void renderTransparentBackground(Screen screen, GuiGraphicsExtractor graphics) {
+		screen.extractTransparentBackground(graphics);
 	}
 
 	public static void fill(Matrix3x2fStack matrices, int x1, int y1, int x2, int y2, int color) {
@@ -49,13 +70,8 @@ public class MVDrawableHelper {
 			drawTextWithoutShadow(matrices, textRenderer, text, x, y, color);
 	}
 	
-	private static final Supplier<Reflection.MethodInvoker> TextRenderer_draw =
-			Reflection.getOptionalMethod(Font.class, "method_30883", MethodType.methodType(int.class, PoseStack.class, Component.class, float.class, float.class, int.class));
 	public static void drawTextWithoutShadow(Matrix3x2fStack matrices, Font textRenderer, Component text, int x, int y, int color) {
-		Version.newSwitch()
-				.range("1.20.0", null, () -> getDrawContext(matrices).text(textRenderer, text, x, y, color, false))
-				.range(null, "1.19.4", () -> TextRenderer_draw.get().invoke(textRenderer, matrices, text, x, y, color))
-				.run();
+		getDrawContext(matrices).text(textRenderer, text, x, y, color, false);
 	}
 	
 	public static void drawTextWithShadow(Matrix3x2fStack matrices, Font textRenderer, Component text, int x, int y, int color) {
@@ -66,90 +82,44 @@ public class MVDrawableHelper {
 		MVDrawableHelper.getDrawContext(matrices).centeredText(textRenderer, text, x, y, color);
 	}
 	
-	private static final Supplier<Reflection.MethodInvoker> DrawContext_drawTexture =
-			Reflection.getOptionalMethod(GuiGraphicsExtractor.class, "method_25290", MethodType.methodType(void.class, Identifier.class, int.class, int.class, float.class, float.class, int.class, int.class, int.class, int.class));
 	public static void drawTexture(Matrix3x2fStack matrices, Identifier texture, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {
-		Version.newSwitch()
-				.range("1.21.2", null, () -> getDrawContext(matrices).blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight))
-				.range("1.20.0", "1.21.1", () -> DrawContext_drawTexture.get().invoke(getDrawContext(matrices), texture, x, y, u, v, width, height, textureWidth, textureHeight))
-				.run();
+		getDrawContext(matrices).blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);
 	}
 	public static void drawTexture(Matrix3x2fStack matrices, Identifier texture, int x, int y, float u, float v, int width, int height) {
 		drawTexture(matrices, texture, x, y, u, v, width, height, 256, 256);
 	}
 	
-	private static final Supplier<Reflection.MethodInvoker> Screen_renderTooltip_List =
-			Reflection.getOptionalMethod(Screen.class, "method_25417", MethodType.methodType(void.class, PoseStack.class, List.class, int.class, int.class));
 	public static void renderTooltip(Matrix3x2fStack matrices, List<FormattedCharSequence> lines, int x, int y) {
-		Version.newSwitch()
-				.range("1.20.0", null, () -> getDrawContext(matrices).setTooltipForNextFrame(MainUtil.client.font, lines, x, y))
-				.range(null, "1.19.4", () -> Screen_renderTooltip_List.get().invoke(MainUtil.client.gui.screen(), matrices, lines, x, y))
-				.run();
+		getDrawContext(matrices).setTooltipForNextFrame(MainUtil.client.font, lines, x, y);
 	}
 
 	public static void renderItem(Matrix3x2fStack matrices, float zOffset, boolean setScreenZOffset, ItemStack item, int x, int y) {
 		Font textRenderer = MainUtil.client.font;
-		Version.newSwitch()
-				.range("1.20.0", null, () -> {
-					GuiGraphicsExtractor context = getDrawContext(matrices);
-					context.item(item, x, y);
-					context.itemDecorations(textRenderer, item, x, y);
-				})
-				.run();
+		GuiGraphicsExtractor context = getDrawContext(matrices);
+		context.item(item, x, y);
+		context.itemDecorations(textRenderer, item, x, y);
 	}
 	
-	private static final Supplier<Reflection.MethodInvoker> Screen_renderBackground_MatrixStack =
-			Reflection.getOptionalMethod(Screen.class, "method_25420", MethodType.methodType(void.class, PoseStack.class));
-	private static final Supplier<Reflection.MethodInvoker> Screen_renderBackground_DrawContext =
-			Reflection.getOptionalMethod(Screen.class, "method_25420", MethodType.methodType(void.class, GuiGraphicsExtractor.class));
 	public static void renderBackground(Screen screen, Matrix3x2fStack matrices) {
 		int[] mousePos = MainUtil.getMousePos();
-		Version.newSwitch()
-				.range("1.20.5", null, () -> {
-					if (MainUtil.client.level == null)
-						screen.extractBackground(getDrawContext(matrices), mousePos[0], mousePos[1], MVMisc.getTickDelta());
-					else
-						screen.extractTransparentBackground(getDrawContext(matrices));
-				})
-				.range("1.20.2", "1.20.4", () -> screen.extractBackground(getDrawContext(matrices), mousePos[0], mousePos[1], MVMisc.getTickDelta()))
-				.range("1.20.0", "1.20.1", () -> Screen_renderBackground_DrawContext.get().invoke(screen, MVDrawableHelper.getDrawContext(matrices)))
-				.range(null, "1.19.4", () -> Screen_renderBackground_MatrixStack.get().invoke(screen, matrices))
-				.run();
+		if (MainUtil.client.level == null)
+			renderBackground(screen, getDrawContext(matrices), mousePos[0], mousePos[1], MVMisc.getTickDelta());
+		else
+			renderTransparentBackground(screen, getDrawContext(matrices));
 	}
 	
-	private static final Supplier<Reflection.MethodInvoker> DrawableHelper_fillGradient =
-			Reflection.getOptionalMethod(GuiGraphicsExtractor.class, "method_33284", MethodType.methodType(void.class, PoseStack.class, int.class, int.class, int.class, int.class, int.class, int.class, int.class));
 	public static void drawSlotHighlight(Matrix3x2fStack matrices, int x, int y, int color) {
-		Version.newSwitch()
-				.range("1.20.0", null, () -> getDrawContext(matrices).fillGradient(x, y, x + 16, y + 16, color, color))
-				.range(null, "1.19.4", () -> {
-					MVGlStateManager._disableDepthTest();
-					MVGlStateManager._colorMask(true, true, true, false);
-					DrawableHelper_fillGradient.get().invoke(null, matrices, x, y, x + 16, y + 16, color, color, 0);
-					MVGlStateManager._colorMask(true, true, true, true);
-					MVGlStateManager._enableDepthTest();
-				})
-				.run();
+		getDrawContext(matrices).fillGradient(x, y, x + 16, y + 16, color, color);
 	}
 	
-	private static final Supplier<Reflection.MethodInvoker> RenderSystem_applyModelViewMatrix =
-			Reflection.getOptionalMethod(RenderSystem.class, "applyModelViewMatrix", MethodType.methodType(void.class));
 	public static void applyModelViewMatrix() {
-		Version.newSwitch()
-				.range("1.21.2", null, () -> {})
-				.range(null, "1.21.1", () -> RenderSystem_applyModelViewMatrix.get().invoke(null))
-				.run();
 	}
 	
 	public static void enableScissor(Matrix3x2fStack matrices, int x, int y, int width, int height) {
-		Version.newSwitch()
-				.range("1.20.0", null, () -> getDrawContext(matrices).enableScissor(x, y, x + width, y + height))
-				.run();
+		getDrawContext(matrices).enableScissor(x, y, x + width, y + height);
 	}
 	public static void disableScissor(Matrix3x2fStack matrices) {
-		Version.newSwitch()
-				.range("1.20.0", null, () -> getDrawContext(matrices).disableScissor())
-				.run();
+		getDrawContext(matrices).disableScissor();
 	}
 	
 }

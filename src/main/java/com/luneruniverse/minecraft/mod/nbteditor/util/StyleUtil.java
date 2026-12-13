@@ -5,7 +5,6 @@ import com.luneruniverse.minecraft.mod.nbteditor.localnbt.LocalEntity;
 import com.luneruniverse.minecraft.mod.nbteditor.localnbt.LocalItem;
 import com.luneruniverse.minecraft.mod.nbteditor.localnbt.LocalNBT;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Style;
 
@@ -13,10 +12,7 @@ import java.util.Objects;
 
 public class StyleUtil {
 	
-	public static final boolean SHADOW_COLOR_EXISTS = Version.<Boolean>newSwitch()
-			.range("1.21.4", null, true)
-			.range(null, "1.21.3", false)
-			.get();
+	public static final boolean SHADOW_COLOR_EXISTS = true;
 	
 	public static final Style RESET_STYLE = Style.EMPTY.withColor(ChatFormatting.WHITE)
 			.withBold(false).withItalic(false).withUnderlined(false).withStrikethrough(false).withObfuscated(false);

@@ -6,12 +6,12 @@
   "mixins": [
   ],
   "client": [
-    "CommandsMixin",
+    "CommandBoxAccessor",
     "HelpCommandAccessor",
-    "client.ClientSuggestionProviderMixin",
-    "client.LocalPlayerMixin",
+    "client.ChatScreenMixin",
+    "client.ClientCommonPacketListenerMixin",
     "client.ClientPacketListenerMixin",
-    "client.ChatScreenMixin"
+    "client.ClientSuggestionProviderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

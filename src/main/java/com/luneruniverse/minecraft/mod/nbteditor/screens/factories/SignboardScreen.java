@@ -14,7 +14,9 @@ import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.ItemTagReferences
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.SignSideTagReferences;
 import com.luneruniverse.minecraft.mod.nbteditor.util.StyleUtil;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -39,15 +41,12 @@ import static com.luneruniverse.minecraft.mod.nbteditor.NBTEditor.hasShiftDown;
 public class SignboardScreen<L extends LocalNBT> extends LocalEditorScreen<L> {
 	
 	// Double sided & waxable
-	private static boolean NEW_FEATURES = Version.<Boolean>newSwitch()
-			.range("1.20.0", null, true)
-			.range(null, "1.19.4", false)
-			.get();
+	private static boolean NEW_FEATURES = true;
 	
 	private static int getRenderedColor(DyeColor dye) {
 		if (dye == DyeColor.BLACK)
 			return 0xFFF0EBCC;
-		return MVMisc.scaleRgb(dye.getTextColor(), 0.4);
+		return AbstractSignRenderer.DARK_TEXT_COLORS.pick(dye);
 	}
 	
 	private final Identifier texture;
@@ -225,6 +224,9 @@ public class SignboardScreen<L extends LocalNBT> extends LocalEditorScreen<L> {
 		
 		ButtonDropdownWidget colors = addWidget(new ButtonDropdownWidget(glowingBtnX, glowingBtnY + 20, 20, 20, null, 20, 20) {
 			@Override
+			public void extractRenderState(GuiGraphicsExtractor graphics) {
+			    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+			}
 			public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 				matrices.pushMatrix();
 				matrices.translate(0.0f, 0.0f);
@@ -263,7 +265,7 @@ public class SignboardScreen<L extends LocalNBT> extends LocalEditorScreen<L> {
 		lines.setBackgroundColor(0);
 		lines.setShadow(false);
 
-		addRenderableOnly(colors); // Render on top of FormattedTextFieldWidget highlights
+		MVMisc.addRenderableOnly(this, colors); // Render on top of FormattedTextFieldWidget highlights
 	}
 	
 	@Override

@@ -18,48 +18,22 @@ package com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.mixin.cl
 
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.ClientCommandInternals;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.ClientCommandManager;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.FabricClientCommandSource;
-import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 abstract class ClientPacketListenerMixin {
-	@Shadow
-	private CommandDispatcher<SharedSuggestionProvider> commands;
-
-	@Shadow
-	@Final
-	private ClientSuggestionProvider suggestionsProvider;
-
 	@Inject(method = "handleLogin", at = @At("RETURN"))
 	private void onGameJoin(ClientboundLoginPacket packet, CallbackInfo info) {
 		ClientCommandManager.lastGamePacket = packet;
 		ClientCommandManager.createDispatcher();
 	}
-
-	@SuppressWarnings({"unchecked", "rawtypes"})
-	@Inject(method = "handleCommands", at = @At("RETURN"))
-	private void onOnCommandTree(ClientboundCommandsPacket packet, CallbackInfo info) {
-		ClientCommandManager.lastCommandPacket = packet;
-		// Add the commands to the vanilla dispatcher for completion.
-		// It's done here because both the server and the client commands have
-		// to be in the same dispatcher and completion results.
-		ClientCommandInternals.addCommands((CommandDispatcher) commands, (FabricClientCommandSource) suggestionsProvider);
-	}
-
 	
 	@Inject(method = "sendCommand", at = @At("HEAD"), cancellable = true, require = 0)
-//	@Group(name = "sendChatMessage", min = 1)
 	private void onSendCommand(String command, CallbackInfo info) {
 		if (ClientCommandInternals.executeCommand(command)) {
 			info.cancel();

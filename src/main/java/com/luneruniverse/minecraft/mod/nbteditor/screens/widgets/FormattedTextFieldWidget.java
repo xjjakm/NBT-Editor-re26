@@ -11,6 +11,7 @@ import com.luneruniverse.minecraft.mod.nbteditor.util.TextUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -166,6 +167,9 @@ public class FormattedTextFieldWidget extends GroupWidget {
 			}
 			
 			@Override
+			public void extractRenderState(GuiGraphicsExtractor graphics) {
+			    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+			}
 			public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 				MVDrawableHelper.drawCenteredTextWithShadow(matrices, MainUtil.client.font,
 						TextInst.translatable("nbteditor.formatted_text.events"),
@@ -637,7 +641,7 @@ public class FormattedTextFieldWidget extends GroupWidget {
 		}
 		private int getNumNewLines(Component text) {
 			AtomicInteger output = new AtomicInteger(0);
-			text.visit(str -> {
+			text.visitUnbounded(str -> {
 				int numNewLines = getNumNewLines(str);
 				if (numNewLines != 0)
 					output.setPlain(output.getPlain() + numNewLines);
@@ -831,6 +835,9 @@ public class FormattedTextFieldWidget extends GroupWidget {
 
 
 	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		// NOTE: 不再每帧 setFocused(isMultiFocused() ? field : null)
 		// 因为 AbstractContainerEventHandlerMixin 已经会在 setFocused 时同步 children 的 multi-focus

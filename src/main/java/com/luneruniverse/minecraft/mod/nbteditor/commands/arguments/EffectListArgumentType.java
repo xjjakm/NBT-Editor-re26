@@ -12,7 +12,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -141,7 +141,7 @@ public class EffectListArgumentType implements ArgumentType<Collection<MobEffect
 				}
 			}
 		}
-		return SharedSuggestionProvider.suggestResource(MVRegistry.STATUS_EFFECT.getIds(), builder);
+		return SuggestionContext.suggestResource(MVRegistry.STATUS_EFFECT.getIds(), builder);
 	}
 
 	public Collection<String> getExamples() {

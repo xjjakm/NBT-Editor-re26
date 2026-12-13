@@ -166,6 +166,9 @@ public class List2D extends Panel<List2D.List2DValue> {
 	}
 	
 	@Override
+	public NarrationPriority narrationPriority(net.minecraft.client.gui.narration.NarrationTrigger trigger) {
+		return NarrationPriority.FOCUSED;
+	}
 	public NarrationPriority narrationPriority() {
 		return NarrationPriority.FOCUSED;
 	}

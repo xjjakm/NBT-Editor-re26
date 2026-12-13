@@ -12,7 +12,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -55,7 +54,7 @@ public class ComponentEntityNBTManager implements NBTManager<Entity> {
 	public void setNbt(Entity subject, CompoundTag nbt) {
 		ProblemReporter.Collector collector = new ProblemReporter.Collector();
 		subject.load(TagValueInput.create(collector, getLookup(subject), nbt));
-		if (!collector.isEmpty())
+		if (collector.hasAnyProblems())
 			LOGGER.info("[entity-load] {} load problems:\n{}", EntityType.getKey(subject.getType()), collector.getReport());
 	}
 	

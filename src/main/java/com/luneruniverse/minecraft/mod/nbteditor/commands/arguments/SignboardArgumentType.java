@@ -1,11 +1,5 @@
 package com.luneruniverse.minecraft.mod.nbteditor.commands.arguments;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.IdentifierInst;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVRegistry;
@@ -15,10 +9,15 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.world.item.Item;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 public class SignboardArgumentType implements ArgumentType<Item> {
 	
@@ -50,7 +49,7 @@ public class SignboardArgumentType implements ArgumentType<Item> {
 	}
 	
 	public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-		return SharedSuggestionProvider.suggestResource(signs.keySet(), builder);
+		return SuggestionContext.suggestResource(signs.keySet(), builder);
 	}
 	
 	public Collection<String> getExamples() {

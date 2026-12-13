@@ -80,10 +80,7 @@ public class LocalItemParts extends LocalItem {
 	}
 	
 	private void setCachedItemCount() {
-		Version.newSwitch()
-				.range("1.21.0", null, () -> cachedItem.setCount(Math.min(count, cachedItem.getMaxStackSize())))
-				.range(null, "1.20.6", () -> cachedItem.setCount(count))
-				.run();
+		cachedItem.setCount(Math.min(count, cachedItem.getMaxStackSize()));
 	}
 	private ItemStack getCachedItem() {
 		if (cachedItem.getItem() == item && Objects.equals(cachedNbt, nbt)) {

@@ -45,14 +45,14 @@ public class MVTextFieldWidget extends EditBox implements Tickable, MVElement {
 		if (!isMultiFocused()) {
 			setHighlightPos(getCursorPosition());
 		}
-		super.extractWidgetRenderState(MVDrawableHelper.getDrawContext(matrices),mouseX,mouseY,delta);
+		super.extractWidgetRenderState(MVDrawableHelper.getDrawContext(matrices));
 	}
 	public final void method_25394(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		extractRenderState(matrices, mouseX, mouseY, delta);
 	}
 	@Override
-	public final void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		extractRenderState(MVDrawableHelper.getMatrices(context), mouseX, mouseY, delta);
+	public void extractWidgetRenderState(GuiGraphicsExtractor context) {
+		extractRenderState(MVDrawableHelper.getMatrices(context), context.mouseX(), context.mouseY(), context.partialTicks());
 	}
 	
 	public void method_25352(Matrix3x2fStack matrices, int mouseX, int mouseY) { // renderTooltip

@@ -34,7 +34,7 @@ loom {
 	accessWidenerPath = file("src/main/resources/nbteditor.accesswidener")
 }
 
-tasks.withType(JavaCompile) {
+tasks.withType(JavaCompile).configureEach {
 	options.compilerArgs << "-Xmaxerrs" << "10000"
 }
 
@@ -51,9 +51,9 @@ dependencies {
 	
 	// modImplementation "net.fabricmc.fabric-api:fabric-api-deprecated:${project.fabric_version}"
 
-	implementation "maven.modrinth:modmenu:21.0.0"
-	implementation "maven.modrinth:nbt-autocomplete:2.0.1-fabric-26.2"
-	compileOnly "maven.modrinth:imblocker-original:7.3.2"
+	implementation "maven.modrinth:modmenu:22.0.0-rc.1"
+	implementation "maven.modrinth:nbt-autocomplete:2.1-fabric-26.4"
+	compileOnly "maven.modrinth:imblocker-original:7.3.4"
 }
 
 processResources {
@@ -83,19 +83,28 @@ jar {
 	}
 }
 
-def getGitHash() {
-	return "git rev-parse --verify --short HEAD".execute().text.trim()
-}
+def gitHash = providers.exec {
+	commandLine "git", "rev-parse", "--verify", "--short", "HEAD"
+}.standardOutput.asText.map { it.trim() }
 
 tasks.register('mergeDevLibs', Jar) {
-
-	archiveFile.set(layout.buildDirectory.file("devlibs/nbteditor-${project.mod_version}-${getGitHash()}-dev.jar"))
+	archiveFile.set(
+			layout.buildDirectory.file(
+					providers.provider {
+						"devlibs/nbteditor-${project.mod_version}-${gitHash.get()}-dev.jar"
+					}
+			)
+	)
 }
 
 tasks.register('mergeLibs', Jar) {
-
-
-	archiveFile.set(layout.buildDirectory.file("libs/nbteditor-${project.mod_version}-${getGitHash()}.jar"))
+	archiveFile.set(
+			layout.buildDirectory.file(
+					providers.provider {
+						"libs/nbteditor-${project.mod_version}-${gitHash.get()}.jar"
+					}
+			)
+	)
 }
 
 build.dependsOn mergeDevLibs, mergeLibs

@@ -14,6 +14,7 @@ import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.ItemTagReferences
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.Enchants;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.InputType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -69,6 +70,8 @@ public class ClientHandledScreen extends ContainerScreen implements OldEventBeha
 		} else
 			MainUtil.client.gui.setScreen(new NBTEditorScreen<>(ref));
 		
+		// 空格属于键盘选择输入，会隐藏鼠标指针，打开编辑器后恢复成鼠标输入
+		MainUtil.client.setLastInputType(InputType.MOUSE);
 		return true;
 	}
 	
@@ -102,6 +105,10 @@ public class ClientHandledScreen extends ContainerScreen implements OldEventBeha
 			MainUtil.renderLogo(matrices);
 	}
 	@Override
+	public void extractBackground(GuiGraphicsExtractor context) {
+		drawBackground(MVDrawableHelper.getMatrices(context), context.partialTicks(),
+				context.mouseX(), context.mouseY());
+	}
 	public final void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
 		drawBackground(MVDrawableHelper.getMatrices(context), delta, mouseX, mouseY);
 	}
@@ -119,6 +126,9 @@ public class ClientHandledScreen extends ContainerScreen implements OldEventBeha
 		MVDrawableHelper.drawTextWithoutShadow(matrices, font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, -12566464);
 	}
 	@Override
+	protected void extractLabels(GuiGraphicsExtractor context) {
+		drawForeground(MVDrawableHelper.getMatrices(context), context.mouseX(), context.mouseY());
+	}
 	protected final void extractLabels(GuiGraphicsExtractor context, int mouseX, int mouseY) {
 		drawForeground(MVDrawableHelper.getMatrices(context), mouseX, mouseY);
 	}
@@ -142,13 +152,6 @@ public class ClientHandledScreen extends ContainerScreen implements OldEventBeha
 	@Override
 	public final void tick() {
 		super.tick();
-		Version.newSwitch()
-				.range("1.17.1", null, () -> {})
-				.range(null, "1.17", () -> {
-					if (minecraft.player.isAlive() && !minecraft.player.isRemoved())
-						containerTick();
-				})
-				.run();
 	}
 	@Override
 	protected void containerTick() {}
@@ -163,8 +166,7 @@ public class ClientHandledScreen extends ContainerScreen implements OldEventBeha
 	}
 	
 	
-	@Override
-	protected void slotClicked(Slot slot, int slotId, int button, ContainerInput actionType) {
+	public void nbteditor$handleSlotClick(Slot slot, int slotId, int button, ContainerInput actionType) {
 		if (slot != null) {
 			LockedSlotsInfo lockedSlotsInfo = getLockedSlotsInfo();
 			if (lockedSlotsInfo.isBlocked(slot, button, actionType, false)) {

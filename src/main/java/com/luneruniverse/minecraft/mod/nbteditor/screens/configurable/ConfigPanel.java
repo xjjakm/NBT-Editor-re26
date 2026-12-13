@@ -1,8 +1,10 @@
 package com.luneruniverse.minecraft.mod.nbteditor.screens.configurable;
 
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawableHelper;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVTooltip;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.Tickable;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.widgets.Panel;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import org.joml.Matrix3x2fStack;
 
@@ -45,6 +47,9 @@ public class ConfigPanel extends Panel<ConfigPath> implements Tickable {
 	}
 	
 	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		boolean prevOneTooltip = MVTooltip.isOneTooltip();
 		if (!prevOneTooltip)
@@ -65,6 +70,9 @@ public class ConfigPanel extends Panel<ConfigPath> implements Tickable {
 	
 	
 	@Override
+	public NarrationPriority narrationPriority(net.minecraft.client.gui.narration.NarrationTrigger trigger) {
+		return NarrationPriority.NONE;
+	}
 	public NarrationPriority narrationPriority() {
 		return NarrationPriority.NONE;
 	}

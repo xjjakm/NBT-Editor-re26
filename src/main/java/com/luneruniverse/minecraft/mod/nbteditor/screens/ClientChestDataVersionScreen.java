@@ -128,7 +128,7 @@ public class ClientChestDataVersionScreen extends TickableSupportingScreen {
 		
 		MVTooltip.setOneTooltip(true, false);
 		
-		this.extractBackground(MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
+		MVDrawableHelper.renderBackground(this, MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
 		super.render(matrices, mouseX, mouseY, delta);
 		MVDrawableHelper.drawCenteredTextWithShadow(matrices, font,
 				msg, width / 2, height / 2 - 44 - font.lineHeight / 2, -1);
@@ -190,18 +190,7 @@ public class ClientChestDataVersionScreen extends TickableSupportingScreen {
 	}
 	
 	private void updateWithWarning(Runnable callback) {
-		if (true) {
-			callback.run();
-			return;
-		}
-		
-		minecraft.gui.setScreen(new FancyConfirmScreen(value -> {
-			if (value)
-				callback.run();
-			else
-				minecraft.gui.setScreen(this);
-		}, TextInst.translatable("nbteditor.client_chest.data_version.update_page_confirm_1.20.5_1.20.6.title"),
-				TextInst.translatable("nbteditor.client_chest.data_version.update_page_confirm_1.20.5_1.20.6.desc")));
+		callback.run();
 	}
 	
 }

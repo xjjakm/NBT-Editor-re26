@@ -10,7 +10,6 @@ public class NBTEditorMixinPlugin extends BasicMixinPlugin {
 
 	@Override
 	public void addMixins(List<String> output) {
-		// 26.3+ 全保留
 		output.add("toggled.ServerGamePacketListenerImplMixin");
 		output.add("toggled.ArmorSlotMixin");
 
@@ -18,6 +17,10 @@ public class NBTEditorMixinPlugin extends BasicMixinPlugin {
 			return;
 
 		output.add("toggled.GuiGraphicsExtractorMixin");
+		output.add("toggled.GuiGraphicsExtractorAccessor");
+		output.add("toggled.ScreenRenderablesAccessor");
+		output.add("toggled.AbstractContainerScreenClickMixin26_4");
+		output.add("toggled.CreativeModeInventoryScreenClickMixin26_4");
 		output.add("toggled.GuiRenderStateMixin");
 		output.add("toggled.ItemStackMixin");
 		output.add("toggled.TooltipMixin");

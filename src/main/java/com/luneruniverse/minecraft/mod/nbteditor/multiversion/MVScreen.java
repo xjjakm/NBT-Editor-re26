@@ -15,13 +15,13 @@ public class MVScreen extends Screen implements OldEventBehavior, IgnoreCloseScr
 
 
 	public void render(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(MVDrawableHelper.getDrawContext(matrices),mouseX,mouseY,delta);
+		super.extractRenderState(MVDrawableHelper.getDrawContext(matrices));
 		//MVDrawableHelper.super_render(MVScreen.class, this, matrices, mouseX, mouseY, delta);
 	}
 
 	@Override
-	public void extractRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		render(MVDrawableHelper.getMatrices(context), mouseX, mouseY, delta);
+	public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
+		render(MVDrawableHelper.getMatrices(context), context.mouseX(), context.mouseY(), context.partialTicks());
 	}
 	
 	public void setInitialFocus(@NonNull GuiEventListener element) {

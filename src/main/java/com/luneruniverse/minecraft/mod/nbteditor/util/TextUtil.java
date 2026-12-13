@@ -73,7 +73,7 @@ public class TextUtil {
 	
 	public static Component substring(Component text, int start, int end) {
 		EditableText output = TextInst.literal("");
-		text.visit(new StyledContentConsumer<Boolean>() {
+		text.visitUnbounded(new StyledContentConsumer<Boolean>() {
 			private int i;
 			@Override
 			public @Nullable Optional<Boolean> accept(Style style, String str) {
@@ -106,7 +106,7 @@ public class TextUtil {
 	public static Component deleteCharAt(Component text, int index) {
 		EditableText output = TextInst.literal("");
 		AtomicInteger pos = new AtomicInteger(0);
-		text.visit((style, str) -> {
+		text.visitUnbounded((style, str) -> {
 			int strLen = str.length();
 			if (pos.getPlain() <= index && index < pos.getPlain() + strLen)
 				str = new StringBuilder(str).deleteCharAt(index - pos.getPlain()).toString();
@@ -140,7 +140,7 @@ public class TextUtil {
 	
 	public static Component stripInvalidChars(Component text, boolean allowLineBreaks) {
 		EditableText output = TextInst.literal("");
-		text.visit((style, str) -> {
+		text.visitUnbounded((style, str) -> {
 			output.append(TextInst.literal(MVMisc.stripInvalidChars(str, allowLineBreaks)).setStyle(style));
 			return Optional.empty();
 		}, Style.EMPTY);
@@ -189,7 +189,7 @@ public class TextUtil {
 	public static int lastIndexOf(Component text, int ch) {
 		AtomicInteger output = new AtomicInteger(-1);
 		AtomicInteger pos = new AtomicInteger(0);
-		text.visit(str -> {
+		text.visitUnbounded(str -> {
 			int i = str.lastIndexOf(ch);
 			if (i != -1)
 				output.setPlain(pos.getPlain() + i);

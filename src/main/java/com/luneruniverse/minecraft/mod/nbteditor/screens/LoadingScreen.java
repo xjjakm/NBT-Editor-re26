@@ -82,7 +82,7 @@ public class LoadingScreen extends MVScreen {
 	
 	@Override
 	public void render(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
-		this.extractBackground(MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
+		MVDrawableHelper.renderBackground(this, MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
 		super.render(matrices, mouseX, mouseY, delta);
 		MainUtil.renderLogo(matrices);
 		

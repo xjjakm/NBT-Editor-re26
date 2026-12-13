@@ -150,7 +150,7 @@ public class PagedPane extends ClientHandledScreen {
     }
     
     @Override
-    protected void slotClicked(Slot slot, int slotId, int button, ContainerInput actionType) {
+    public void nbteditor$handleSlotClick(Slot slot, int slotId, int button, ContainerInput actionType) {
     	if (slot == null)
     		return;
     	slotId = slot.index;

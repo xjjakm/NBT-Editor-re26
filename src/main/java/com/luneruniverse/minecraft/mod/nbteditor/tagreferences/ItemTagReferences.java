@@ -2,11 +2,9 @@ package com.luneruniverse.minecraft.mod.nbteditor.tagreferences;
 
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVComponentType;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Reflection;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.general.ComponentTagReference;
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.general.TagReference;
-import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.*;
+import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.EnchantsTagReference;
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.AttributeData;
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.CustomPotionContents;
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.Enchants;
@@ -47,62 +45,40 @@ public class ItemTagReferences {
 				r-> r);
 	}
 
-	public static final TagReference<CustomPotionContents, ItemStack> CUSTOM_POTION_CONTENTS = Version.<TagReference<CustomPotionContents, ItemStack>>newSwitch()
-			.range("1.20.5", null, () -> new ComponentTagReference<>(MVComponentType.POTION_CONTENTS,
-					() -> MVMisc.newPotionContents(Optional.empty(), Optional.empty(), List.of()),
-					contents -> new CustomPotionContents(contents.customColor(), contents.customEffects()),
-					contents -> MVMisc.newPotionContents(Optional.empty(), contents.color(), contents.effects())))
-			.range(null, "1.20.4", CustomPotionContentsNBTTagReference::new)
-			.get();
+	public static final TagReference<CustomPotionContents, ItemStack> CUSTOM_POTION_CONTENTS = new ComponentTagReference<>(MVComponentType.POTION_CONTENTS,
+			() -> MVMisc.newPotionContents(Optional.empty(), Optional.empty(), List.of()),
+			contents -> new CustomPotionContents(contents.customColor(), contents.customEffects()),
+			contents -> MVMisc.newPotionContents(Optional.empty(), contents.color(), contents.effects()));
 	
-	public static final TagReference<Optional<String>, ItemStack> PROFILE_NAME = Version.<TagReference<Optional<String>, ItemStack>>newSwitch()
-			.range("1.20.5", null, () -> new ComponentTagReference<>(MVComponentType.PROFILE,
-					null,
-					component -> component == null ? Optional.empty() : component.name(),
-					name -> ResolvableProfile.createUnresolved(name.orElse(""))))
-			.range(null, "1.20.4", () -> TagReference.forItems(Optional::empty, new GameProfileNameNBTTagReference()))
-			.get();
-	public static final TagReference<Optional<GameProfile>, ItemStack> PROFILE = Version.<TagReference<Optional<GameProfile>, ItemStack>>newSwitch()
-			.range("1.20.5", null, () -> new ComponentTagReference<>(MVComponentType.PROFILE,
-					null,
-					profile -> Optional.ofNullable(profile).map(ResolvableProfile::partialProfile),
-					profile -> profile.map(ResolvableProfile::createResolved).orElse(null)))
-			.range(null, "1.20.4", () -> TagReference.forItems(Optional::empty, new GameProfileNBTTagReference()))
-			.get();
+	public static final TagReference<Optional<String>, ItemStack> PROFILE_NAME = new ComponentTagReference<>(MVComponentType.PROFILE,
+			null,
+			component -> component == null ? Optional.empty() : component.name(),
+			name -> ResolvableProfile.createUnresolved(name.orElse("")));
+	public static final TagReference<Optional<GameProfile>, ItemStack> PROFILE = new ComponentTagReference<>(MVComponentType.PROFILE,
+			null,
+			profile -> Optional.ofNullable(profile).map(ResolvableProfile::partialProfile),
+			profile -> profile.map(ResolvableProfile::createResolved).orElse(null));
 	
-	public static final TagReference<List<AttributeData>, ItemStack> ATTRIBUTES = Version.<TagReference<List<AttributeData>, ItemStack>>newSwitch()
-			.range("1.20.5", null, () -> new ComponentTagReference<>(MVComponentType.ATTRIBUTE_MODIFIERS,
-					null,
-					component -> component == null ? new ArrayList<>() :
-						component.modifiers().stream().map(AttributeData::fromComponentEntry).collect(Collectors.toList()),
-					(component, list) -> (ItemAttributeModifiers) MVMisc.withAttributes(component,
-							list.stream().map(AttributeData::toComponentEntry).toList())))
-			.range(null, "1.20.4", () -> TagReference.forItems(ArrayList::new, new AttributesNBTTagReference(AttributesNBTTagReference.NBTLayout.ITEM_OLD)))
-			.get();
+	public static final TagReference<List<AttributeData>, ItemStack> ATTRIBUTES = new ComponentTagReference<>(MVComponentType.ATTRIBUTE_MODIFIERS,
+			null,
+			component -> component == null ? new ArrayList<>() :
+				component.modifiers().stream().map(AttributeData::fromComponentEntry).collect(Collectors.toList()),
+			(component, list) -> (ItemAttributeModifiers) MVMisc.withAttributes(component,
+					list.stream().map(AttributeData::toComponentEntry).toList()));
 	
-	public static final TagReference<List<String>, ItemStack> WRITABLE_BOOK_PAGES = Version.<TagReference<List<String>, ItemStack>>newSwitch()
-			.range("1.20.5", null, () -> new ComponentTagReference<>(MVComponentType.WRITABLE_BOOK_CONTENT,
-					() -> new WritableBookContent(List.of()),
-					content -> content.pages().stream().map(Filterable::raw).collect(Collectors.toList()),
-					pages -> new WritableBookContent(pages.stream().map(Filterable::passThrough).toList())))
-			.get();
+	public static final TagReference<List<String>, ItemStack> WRITABLE_BOOK_PAGES = new ComponentTagReference<>(MVComponentType.WRITABLE_BOOK_CONTENT,
+			() -> new WritableBookContent(List.of()),
+			content -> content.pages().stream().map(Filterable::raw).collect(Collectors.toList()),
+			pages -> new WritableBookContent(pages.stream().map(Filterable::passThrough).toList()));
 	
-	public static final TagReference<Boolean, ItemStack> UNBREAKABLE = Version.<TagReference<Boolean, ItemStack>>newSwitch()
-			.range("1.21.5", null, () -> ComponentTagReference.forExistance(MVComponentType.UNBREAKABLE_1_21_5))
-			.range("1.20.5", "1.21.4", () -> ComponentTagReference.forExistance(MVComponentType.UNBREAKABLE_1_20_5_1_21_4, () -> Reflection.newInstance("net.minecraft.class_9300", new Class<?>[] {boolean.class}, true)))
-			.get();
+	public static final TagReference<Boolean, ItemStack> UNBREAKABLE = ComponentTagReference.forExistance(MVComponentType.UNBREAKABLE);
 	
-	public static final TagReference<CompoundTag, ItemStack> CUSTOM_DATA = Version.<TagReference<CompoundTag, ItemStack>>newSwitch()
-			.range("1.20.5", null, () -> getComponentTagRefOfNBT(MVComponentType.CUSTOM_DATA))
-			.range(null, "1.20.4", CustomDataNBTTagReference::new)
-			.get();
+	public static final TagReference<CompoundTag, ItemStack> CUSTOM_DATA = getComponentTagRefOfNBT(MVComponentType.CUSTOM_DATA);
 	
-	public static final TagReference<Map<String, String>, ItemStack> BLOCK_STATE = Version.<TagReference<Map<String, String>, ItemStack>>newSwitch()
-			.range("1.20.5", null, () -> new ComponentTagReference<>(MVComponentType.BLOCK_STATE,
-					null,
-					component -> component == null ? new HashMap<>() : new HashMap<>(component.properties()),
-					BlockItemStateProperties::new))
-			.get();
+	public static final TagReference<Map<String, String>, ItemStack> BLOCK_STATE = new ComponentTagReference<>(MVComponentType.BLOCK_STATE,
+			null,
+			component -> component == null ? new HashMap<>() : new HashMap<>(component.properties()),
+			BlockItemStateProperties::new);
 	
 	public static final TagReference<TypedEntityData<BlockEntityType<?>>, ItemStack> BLOCK_ENTITY_DATA = getComponentTagRefOfBlockEntityData();
 	
@@ -110,15 +86,11 @@ public class ItemTagReferences {
 	
 	public static final TagReference<Enchants, ItemStack> ENCHANTMENTS = new EnchantsTagReference();
 	
-	public static final TagReference<List<Component>, ItemStack> LORE = Version.<TagReference<List<Component>, ItemStack>>newSwitch()
-			.range("1.20.5", null, () -> new ComponentTagReference<>(MVComponentType.LORE,
-					() -> ItemLore.EMPTY,
-					component -> new ArrayList<>(component.lines()),
-					lore -> new ItemLore(lore.stream().limit(256).toList())))
-			.get();
+	public static final TagReference<List<Component>, ItemStack> LORE = new ComponentTagReference<>(MVComponentType.LORE,
+			() -> ItemLore.EMPTY,
+			component -> new ArrayList<>(component.lines()),
+			lore -> new ItemLore(lore.stream().limit(256).toList()));
 	
-	public static final TagReference<Map<HideFlag, Boolean>, ItemStack> HIDE_FLAGS = Version.<TagReference<Map<HideFlag, Boolean>, ItemStack>>newSwitch()
-			.range("1.21.5", null, HideFlagsTooltipDisplayComponentTagReference::new)
-			.get();
+	public static final TagReference<Map<HideFlag, Boolean>, ItemStack> HIDE_FLAGS = new HideFlagsTooltipDisplayComponentTagReference();
 	
 }

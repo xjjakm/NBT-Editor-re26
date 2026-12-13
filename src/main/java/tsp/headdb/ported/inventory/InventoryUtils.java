@@ -163,7 +163,7 @@ public class InventoryUtils {
 	    	ClientHandledScreen screen = new ClientHandledScreen(6,
 	    			TextInst.translatable("nbteditor.hdb.main.title", HeadAPI.getHeads().size())) {
 	    		@Override
-	    		protected void slotClicked(Slot slot, int slotId, int button, ContainerInput actionType) {
+	    		public void nbteditor$handleSlotClick(Slot slot, int slotId, int button, ContainerInput actionType) {
 	    			if (slot == null)
 	    				return;
 	    			slotId = slot.index;

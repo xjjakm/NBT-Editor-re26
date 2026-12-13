@@ -16,25 +16,10 @@
 
 package com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands;
 
-import static com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.ClientCommandManager.argument;
-import static com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.ClientCommandManager.literal;
-
-import java.lang.invoke.MethodType;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Supplier;
-
-import org.jetbrains.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.google.common.collect.Iterables;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Reflection;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Reflection.MethodInvoker;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.TextInst;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.mixin.CommandBoxAccessor;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.mixin.HelpCommandAccessor;
 import com.mojang.brigadier.AmbiguityConsumer;
 import com.mojang.brigadier.CommandDispatcher;
@@ -48,12 +33,21 @@ import com.mojang.brigadier.exceptions.BuiltInExceptionProvider;
 import com.mojang.brigadier.exceptions.CommandExceptionType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
-
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import static com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.ClientCommandManager.argument;
+import static com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.ClientCommandManager.literal;
 
 @Environment(EnvType.CLIENT)
 public final class ClientCommandInternals {
@@ -61,18 +55,9 @@ public final class ClientCommandInternals {
 	private static final String API_COMMAND_NAME;
 	private static final String SHORT_API_COMMAND_NAME = "fcc";
 	private static @Nullable CommandDispatcher<FabricClientCommandSource> activeDispatcher;
-	private static final Supplier<Class<?>> CommandException = () -> Reflection.getClass("net.minecraft.class_2164");
-	private static final Supplier<MethodInvoker> CommandException_getTextMessage =
-			Reflection.getOptionalMethod(CommandException, () -> "method_9199", () -> MethodType.methodType(Component.class));
 	static {
-		API_COMMAND_NAME = Version.<String>newSwitch()
-				.range("1.19.0", null, "fabric-command-api-v2:client")
-				.range(null, "1.18.2", "fabric-command-api-v1:client")
-				.get();
-		activeDispatcher = Version.<CommandDispatcher<FabricClientCommandSource>>newSwitch()
-				.range("1.19.0", null, () -> null)
-				.range(null, "1.18.2", () -> new CommandDispatcher<>())
-				.get();
+		API_COMMAND_NAME = "fabric-command-api-v2:client";
+		activeDispatcher = null;
 	}
 
 	public static void setActiveDispatcher(@Nullable CommandDispatcher<FabricClientCommandSource> dispatcher) {
@@ -98,12 +83,16 @@ public final class ClientCommandInternals {
 		// noinspection ConstantConditions
 		FabricClientCommandSource commandSource = (FabricClientCommandSource) client.getConnection().getSuggestionsProvider();
 
+		// 26.4 的参数解析依赖 ParseContext（ScopedValue），必须绑定后才能解析，否则抛 ScopedValue not bound
+		boolean[] handled = new boolean[1];
+		CommandBoxAccessor.nbteditor$runWithParseContext(() -> handled[0] = executeCommand(command, commandSource), commandSource);
+		return handled[0];
+	}
+
+	private static boolean executeCommand(String command, FabricClientCommandSource commandSource) {
 		MVMisc.getProfiler().push(command);
 
 		try {
-			// TODO: Check for server commands before executing.
-			//   This requires parsing the command, checking if they match a server command
-			//   and then executing the command with the parse results.
 			activeDispatcher.execute(command, commandSource);
 			return true;
 		} catch (CommandSyntaxException e) {
@@ -118,16 +107,9 @@ public final class ClientCommandInternals {
 			commandSource.sendError(getErrorMessage(e));
 			return true;
 		} catch (RuntimeException e) {
-			if (Version.<Boolean>newSwitch().range("1.20.3", null, false).range(null, "1.20.2", true).get() &&
-					CommandException.get().isInstance(e)) {
-				LOGGER.warn("Error while executing client-sided command '{}'", command, e);
-				commandSource.sendError(CommandException_getTextMessage.get().invoke(e));
-				return true;
-			} else {
-				LOGGER.warn("Error while executing client-sided command '{}'", command, e);
-				commandSource.sendError(TextInst.of(e.getMessage()));
-				return true;
-			}
+			LOGGER.warn("Error while executing client-sided command '{}'", command, e);
+			commandSource.sendError(TextInst.of(e.getMessage()));
+			return true;
 		} finally {
 			MVMisc.getProfiler().pop();
 		}
@@ -163,6 +145,15 @@ public final class ClientCommandInternals {
 	 * on the command dispatcher. Also registers a {@code /fcc help} command if there are other commands present.
 	 */
 	public static void finalizeInit() {
+		// findAmbiguities 会解析参数，同样需要绑定 ParseContext
+		FabricClientCommandSource commandSource = (FabricClientCommandSource) Minecraft.getInstance().getConnection().getSuggestionsProvider();
+		CommandBoxAccessor.nbteditor$runWithParseContext(() -> {
+			finalizeInitInternal();
+			return null;
+		}, commandSource);
+	}
+
+	private static void finalizeInitInternal() {
 		if (!activeDispatcher.getRoot().getChildren().isEmpty()) {
 			// Register an API command if there are other commands;
 			// these helpers are not needed if there are no client commands

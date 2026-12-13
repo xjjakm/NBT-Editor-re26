@@ -8,10 +8,7 @@ import java.util.function.Supplier;
 
 public class MVGlStateManager {
 	
-	private static final boolean OPEN_GL = Version.<Boolean>newSwitch()
-			.range("1.21.5", null, true)
-			.range(null, "1.21.4", false)
-			.get();
+	private static final boolean OPEN_GL = true;
 	
 	private static final Supplier<Class<?>> platform_GlStateManager =
 			Reflection.getOptionalClass("com.mojang.blaze3d.platform.GlStateManager");
@@ -20,48 +17,40 @@ public class MVGlStateManager {
 			Reflection.getOptionalMethod(platform_GlStateManager, () -> "_disableCull", () -> MethodType.methodType(void.class));
 	public static void _disableCull() {
 		if (OPEN_GL)
-			GlStateManager._disableCull();
-		else
-			GlStateManager__disableCull.get().invoke(null);
+			return; // Only used by the legacy <=1.19.4 render path
+		GlStateManager__disableCull.get().invoke(null);
 	}
 	
 	private static final Supplier<Reflection.MethodInvoker> GlStateManager__enableCull =
 			Reflection.getOptionalMethod(platform_GlStateManager, () -> "_enableCull", () -> MethodType.methodType(void.class));
 	public static void _enableCull() {
 		if (OPEN_GL)
-			GlStateManager._enableCull();
-		else
-			GlStateManager__enableCull.get().invoke(null);
+			return; // Only used by the legacy <=1.19.4 render path
+		GlStateManager__enableCull.get().invoke(null);
 	}
 	
 	private static final Supplier<Reflection.MethodInvoker> GlStateManager__disableDepthTest =
 			Reflection.getOptionalMethod(platform_GlStateManager, () -> "_disableDepthTest", () -> MethodType.methodType(void.class));
 	public static void _disableDepthTest() {
 		if (OPEN_GL)
-			GlStateManager._disableDepthTest();
-		else
-			GlStateManager__disableDepthTest.get().invoke(null);
+			return; // Only used by the legacy <=1.19.4 render path
+		GlStateManager__disableDepthTest.get().invoke(null);
 	}
 	
 	private static final Supplier<Reflection.MethodInvoker> GlStateManager__enableDepthTest =
 			Reflection.getOptionalMethod(platform_GlStateManager, () -> "_enableDepthTest", () -> MethodType.methodType(void.class));
 	public static void _enableDepthTest() {
 		if (OPEN_GL)
-			GlStateManager._enableDepthTest();
-		else
-			GlStateManager__enableDepthTest.get().invoke(null);
+			return; // Only used by the legacy <=1.19.4 render path
+		GlStateManager__enableDepthTest.get().invoke(null);
 	}
 	
 	private static final Supplier<Reflection.MethodInvoker> GlStateManager__colorMask =
 			Reflection.getOptionalMethod(platform_GlStateManager, () -> "_colorMask", () -> MethodType.methodType(void.class, boolean.class, boolean.class, boolean.class, boolean.class));
 	public static void _colorMask(boolean red, boolean green, boolean blue, boolean alpha) {
 		if (OPEN_GL)
-			GlStateManager._colorMask((red   ? 1 : 0) |
-					(green ? 2 : 0) |
-					(blue  ? 4 : 0) |
-					(alpha ? 8 : 0));
-		else
-			GlStateManager__colorMask.get().invoke(null, red, green, blue, alpha);
+			return; // Only used by the legacy <=1.19.4 render path
+		GlStateManager__colorMask.get().invoke(null, red, green, blue, alpha);
 	}
 	
 	private static final Supplier<Class<?>> GlStateManager$ScissorTestState = Reflection.getOptionalClass("com.mojang.blaze3d.platform.GlStateManager$class_5518");

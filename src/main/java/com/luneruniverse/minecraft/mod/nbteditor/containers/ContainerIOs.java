@@ -4,14 +4,12 @@ import com.luneruniverse.minecraft.mod.nbteditor.localnbt.*;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVRegistry;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.TextInst;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.networking.MVClientNetworking;
 import com.luneruniverse.minecraft.mod.nbteditor.server.ServerMVMisc;
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.ItemTagReferences;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -74,69 +72,31 @@ public class ContainerIOs {
 			ItemBlockContainerIO.forKeys(BlockEntityTypes.LECTERN, "Book"), "has_book");
 	private static final Function<EntityType<?>, ItemEntityContainerIO> ITEM_FRAME_IO =
 			entityId -> ItemEntityContainerIO.forKeys(entityId, "Item");
-	private static final ContainerIO<ItemStack> BUNDLE_IO = Version.<ContainerIO<ItemStack>>newSwitch()
-			.range("1.20.5", null, () -> new BundleContentsComponentContainerIO(27))
-			.get();
-	private static final ItemBlockContainerIO CHISELED_BOOKSHELF_IO = Version.<ItemBlockContainerIO>newSwitch()
-			.range("1.20.0", null, () -> BlockStateUpdatingContainerIO.forItemBlock(
-					ItemBlockContainerIO.forSlotKeyItems(6), "slot_0_occupied", "slot_1_occupied", "slot_2_occupied",
-					"slot_3_occupied", "slot_4_occupied", "slot_5_occupied"))
-			.range(null, "1.19.4", () -> null)
-			.get();
-	private static final ItemBlockContainerIO SUSPICIOUS_SAND_IO = Version.<ItemBlockContainerIO>newSwitch()
-			.range("1.20.0", null, () -> ItemBlockContainerIO.forKeys(BlockEntityTypes.BRUSHABLE_BLOCK, "item"))
-			.range(null, "1.19.4", () -> null)
-			.get();
-	private static final ItemBlockContainerIO DECORATED_POT_IO = Version.<ItemBlockContainerIO>newSwitch()
-			.range("1.20.5", null, () -> new ItemBlockContainerIO(
-					new ContainerComponentContainerIO(1), ContainerIO.forLocalNBT(new KeysContainerIO(false, "item"))))
-			.range("1.20.3", "1.20.4", () -> ItemBlockContainerIO.forKeys(BlockEntityTypes.DECORATED_POT, "item"))
-			.range(null, "1.20.2", () -> null)
-			.get();
-	private static final ItemBlockContainerIO CRAFTER_IO = Version.<ItemBlockContainerIO>newSwitch()
-			.range("1.21.0", null, () -> ItemBlockContainerIO.forSlotKeyItems(9))
-			.range(null, "1.20.6", () -> null)
-			.get();
+	private static final ContainerIO<ItemStack> BUNDLE_IO = new BundleContentsComponentContainerIO(27);
+	private static final ItemBlockContainerIO CHISELED_BOOKSHELF_IO = BlockStateUpdatingContainerIO.forItemBlock(
+			ItemBlockContainerIO.forSlotKeyItems(6), "slot_0_occupied", "slot_1_occupied", "slot_2_occupied",
+			"slot_3_occupied", "slot_4_occupied", "slot_5_occupied");
+	private static final ItemBlockContainerIO SUSPICIOUS_SAND_IO = ItemBlockContainerIO.forKeys(BlockEntityTypes.BRUSHABLE_BLOCK, "item");
+	private static final ItemBlockContainerIO DECORATED_POT_IO = new ItemBlockContainerIO(
+			new ContainerComponentContainerIO(1), ContainerIO.forLocalNBT(new KeysContainerIO(false, "item")));
+	private static final ItemBlockContainerIO CRAFTER_IO = ItemBlockContainerIO.forSlotKeyItems(9);
 	private static final ContainerIO<ItemStack> SPAWN_EGG_IO = new DelegateContainerIO<>(
 			(item, entity) -> get(entity),
 			item -> new LocalEntity(MVMisc.getEntityType(item), ItemTagReferences.ENTITY_DATA.get(item).getUnsafe()),
 			(item, entity) -> ItemTagReferences.ENTITY_DATA.set(item, TypedEntityData.of(BuiltInRegistries.ENTITY_TYPE.getValue(entity.getId()),MainUtil.fillId(entity.getNBT(), entity.getId().toString()))));
 	private static final Function<EntityType<?>, ItemEntityContainerIO> EQUIPMENT_IO =
-			entityId -> ItemEntityContainerIO.forEntityTagIO(Version.<ContainerIO<CompoundTag>>newSwitch()
-					.range("1.20.5", null, () -> new EquipmentContainerIO(false).forNbtCompoundEquipment())
-					.range(null, "1.20.4", ArmorHandsContainerIO::new)
-					.get(),
+			entityId -> ItemEntityContainerIO.forEntityTagIO(new EquipmentContainerIO(false).forNbtCompoundEquipment(),
 					entityId);
 	private static final ContainerIO<LocalEntity> HORSE_IO = ContainerIO.forLocalNBT(
-			Version.<ContainerIO<CompoundTag>>newSwitch()
-					.range("1.21.5", null, () -> new EquipmentContainerIO(false).forNbtCompoundEquipment())
-					.range("1.20.5", "1.21.4", () -> new ConcatContainerIO<>(
-							new ArmorHandsContainerIO(), new KeysContainerIO(false, "SaddleItem", "body_armor_item")))
-					.range(null, "1.20.4", () -> new ConcatContainerIO<>(
-							new ArmorHandsContainerIO(), new KeysContainerIO(false, "SaddleItem", "ArmorItem")))
-					.get());
+			new EquipmentContainerIO(false).forNbtCompoundEquipment());
 	private static final ContainerIO<LocalEntity> BASIC_HORSE_IO = ContainerIO.forLocalNBT(
-			Version.<ContainerIO<CompoundTag>>newSwitch()
-					.range("1.21.5", null, () -> new EquipmentContainerIO(false).forNbtCompoundEquipment())
-					.range(null, "1.21.4", () -> new ConcatContainerIO<>(
-							new ArmorHandsContainerIO(), new KeysContainerIO(false, "SaddleItem")))
-					.get());
+			new EquipmentContainerIO(false).forNbtCompoundEquipment());
 	private static final ContainerIO<LocalEntity> DONKEY_IO = ContainerIO.forLocalNBT(
-			Version.<ContainerIO<CompoundTag>>newSwitch()
-					.range("1.21.5", null, () -> new ConcatContainerIO<>(
-							new EquipmentContainerIO(false).forNbtCompoundEquipment(), new DonkeyChestContainerIO(false)))
-					.range(null, "1.21.4", () -> new ConcatContainerIO<>(
-							new ArmorHandsContainerIO(), new KeysContainerIO(false, "SaddleItem"), new DonkeyChestContainerIO(false)))
-					.get());
+			new ConcatContainerIO<>(
+					new EquipmentContainerIO(false).forNbtCompoundEquipment(), new DonkeyChestContainerIO(false)));
 	private static final ContainerIO<LocalEntity> LLAMA_IO = ContainerIO.forLocalNBT(
-			Version.<ContainerIO<CompoundTag>>newSwitch()
-					.range("1.21.5", null, () -> new ConcatContainerIO<>(
-							new EquipmentContainerIO(true).forNbtCompoundEquipment(), new DonkeyChestContainerIO(true)))
-					.range("1.20.5", "1.21.4", () -> new ConcatContainerIO<>(
-							new ArmorHandsContainerIO(), new KeysContainerIO(false, "body_armor_item"), new DonkeyChestContainerIO(true)))
-					.range(null, "1.20.4", () -> new ConcatContainerIO<>(
-							new ArmorHandsContainerIO(), new KeysContainerIO(false, "DecorItem"), new DonkeyChestContainerIO(true)))
-					.get());
+			new ConcatContainerIO<>(
+					new EquipmentContainerIO(true).forNbtCompoundEquipment(), new DonkeyChestContainerIO(true)));
 	private static final ContainerIO<LocalEntity> VILLAGER_IO = new ConcatContainerIO<>(
 			EQUIPMENT_IO.apply(EntityTypes.VILLAGER).entity(),
 			ContainerIO.forLocalNBT(new OrderNbtListContainerIO(8).forNbtCompound("Inventory")));
@@ -145,17 +105,11 @@ public class ContainerIOs {
 	private static final ItemEntityContainerIO HOPPER_MINECART_IO = ItemEntityContainerIO.forEntityTagIO(
 			new SlotKeyNbtListContainerIO(5).forNbtCompoundItems(), EntityTypes.FURNACE_MINECART);
 	private static final Function<EntityType<?>, ItemEntityContainerIO> CHEST_BOAT_IO =
-			entityType -> Version.<ItemEntityContainerIO>newSwitch()
-					.range("1.19.0", null, () -> ItemEntityContainerIO.forEntityTagIO(
-							new SlotKeyNbtListContainerIO(27).forNbtCompoundItems(), entityType))
-					.range(null, "1.18.2", () -> null)
-					.get();
-	private static final ContainerIO<LocalEntity> ALLAY_IO = Version.<ContainerIO<LocalEntity>>newSwitch()
-			.range("1.19.0", null, () -> new ConcatContainerIO<>(
-					EQUIPMENT_IO.apply(EntityTypes.ALLAY).entity(),
-					ContainerIO.forLocalNBT(new OrderNbtListContainerIO(1).forNbtCompound("Inventory"))))
-			.range(null, "1.18.2", () -> null)
-			.get();
+			entityType -> ItemEntityContainerIO.forEntityTagIO(
+					new SlotKeyNbtListContainerIO(27).forNbtCompoundItems(), entityType);
+	private static final ContainerIO<LocalEntity> ALLAY_IO = new ConcatContainerIO<>(
+			EQUIPMENT_IO.apply(EntityTypes.ALLAY).entity(),
+			ContainerIO.forLocalNBT(new OrderNbtListContainerIO(1).forNbtCompound("Inventory")));
 	
 	public static void loadClass() {}
 	
@@ -186,22 +140,11 @@ public class ContainerIOs {
 			if (item instanceof BundleItem bundle)
 				registerItemIO(bundle, BUNDLE_IO);
 		}
-		Version.newSwitch()
-				.range("1.20.0", null, () -> {
-					registerItemBlockIO((BlockItem) Items.CHISELED_BOOKSHELF, CHISELED_BOOKSHELF_IO);
-					registerItemBlockIO((BlockItem) Items.SUSPICIOUS_SAND, SUSPICIOUS_SAND_IO);
-					registerItemBlockIO((BlockItem) Items.SUSPICIOUS_GRAVEL, SUSPICIOUS_SAND_IO);
-				})
-				.range(null, "1.19.4", () -> {})
-				.run();
-		Version.newSwitch()
-				.range("1.20.3", null, () -> registerItemBlockIO((BlockItem) Items.DECORATED_POT, DECORATED_POT_IO))
-				.range(null, "1.20.2", () -> {})
-				.run();
-		Version.newSwitch()
-				.range("1.21.0", null, () -> registerItemBlockIO((BlockItem) Items.CRAFTER, CRAFTER_IO))
-				.range(null, "1.20.6", () -> {})
-				.run();
+		registerItemBlockIO((BlockItem) Items.CHISELED_BOOKSHELF, CHISELED_BOOKSHELF_IO);
+		registerItemBlockIO((BlockItem) Items.SUSPICIOUS_SAND, SUSPICIOUS_SAND_IO);
+		registerItemBlockIO((BlockItem) Items.SUSPICIOUS_GRAVEL, SUSPICIOUS_SAND_IO);
+		registerItemBlockIO((BlockItem) Items.DECORATED_POT, DECORATED_POT_IO);
+		registerItemBlockIO((BlockItem) Items.CRAFTER, CRAFTER_IO);
 		
 		registerItemEntityIO(Items.ARMOR_STAND, EntityTypes.ARMOR_STAND, EQUIPMENT_IO);
 		for (Item item : MVRegistry.ITEM) {
@@ -212,57 +155,33 @@ public class ContainerIOs {
 		registerEntityIO(EntityTypes.HORSE, HORSE_IO);
 		registerEntityIO(EntityTypes.SKELETON_HORSE, BASIC_HORSE_IO);
 		registerEntityIO(EntityTypes.ZOMBIE_HORSE, BASIC_HORSE_IO);
-		Version.newSwitch()
-				.range("1.20.0", null, () -> registerEntityIO(EntityTypes.CAMEL, BASIC_HORSE_IO))
-				.range(null, "1.19.4", () -> {})
-				.run();
+		registerEntityIO(EntityTypes.CAMEL, BASIC_HORSE_IO);
 		registerEntityIO(EntityTypes.DONKEY, DONKEY_IO);
 		registerEntityIO(EntityTypes.MULE, DONKEY_IO);
 		registerEntityIO(EntityTypes.LLAMA, LLAMA_IO);
 		registerEntityIO(EntityTypes.TRADER_LLAMA, LLAMA_IO);
 		registerEntityIO(EntityTypes.VILLAGER, VILLAGER_IO);
-		Version.newSwitch()
-				.range("1.20.3", null, () -> {
-					registerItemEntityIO(Items.CHEST_MINECART, EntityTypes.CHEST_MINECART, CHEST_MINECART_IO);
-					registerItemEntityIO(Items.HOPPER_MINECART, EntityTypes.HOPPER_MINECART, HOPPER_MINECART_IO);
-				})
-				.range(null, "1.20.2", () -> {
-					registerEntityIO(EntityTypes.CHEST_MINECART, CHEST_MINECART_IO.entity());
-					registerEntityIO(EntityTypes.HOPPER_MINECART, HOPPER_MINECART_IO.entity());
-				})
-				.run();
-		Map<EntityType<?>, BoatItem> boatItems = new HashMap<>();
-		Version.newSwitch()
-				.range("1.21.2", null, () -> {
-					for (Item item : MVRegistry.ITEM) {
-						if (item instanceof BoatItem boat)
-							boatItems.put(boat.entityType, boat);
-					}
-				})
-				.range(null, "1.20.2", () -> {})
-				.run();
-		Version.newSwitch()
-				.range("1.19.0", null, () -> registerEntityIO(EntityTypes.ALLAY, ALLAY_IO))
-				.range(null, "1.18.2", () -> {})
-				.run();
+		registerItemEntityIO(Items.CHEST_MINECART, EntityTypes.CHEST_MINECART, CHEST_MINECART_IO);
+		registerItemEntityIO(Items.HOPPER_MINECART, EntityTypes.HOPPER_MINECART, HOPPER_MINECART_IO);
+		registerEntityIO(EntityTypes.ALLAY, ALLAY_IO);
 		MVClientNetworking.PlayNetworkStateEvents.Join.EVENT.register(() -> {
+			Map<EntityType<?>, BoatItem> boatItems = new HashMap<>();
+			for (Item item : MVRegistry.ITEM) {
+				if (item instanceof BoatItem boat)
+					boatItems.put(MVMisc.getBoatEntityType(boat), boat);
+			}
 			for (EntityType<?> entityType : MVRegistry.ENTITY_TYPE) {
 				if (ENTITY_IO.containsKey(entityType))
 					continue;
 				Entity entity = ServerMVMisc.createEntity(entityType, MainUtil.client.level);
 				if (entity instanceof Mob)
 					registerEntityIO(entityType, EQUIPMENT_IO.apply(entityType).entity());
-				Version.newSwitch()
-						.range("1.19.0", null, () -> {
-							if (entity instanceof ChestBoat) {
-								registerEntityIO(entityType, CHEST_BOAT_IO.apply(entityType).entity());
-								BoatItem item = boatItems.get(entityType);
-								if (item != null)
-									registerItemIO(item, CHEST_BOAT_IO.apply(entityType).item());
-							}
-						})
-						.range(null, "1.18.2", () -> {})
-						.run();
+				if (entity instanceof ChestBoat) {
+					registerEntityIO(entityType, CHEST_BOAT_IO.apply(entityType).entity());
+					BoatItem item = boatItems.get(entityType);
+					if (item != null)
+						registerItemIO(item, CHEST_BOAT_IO.apply(entityType).item());
+				}
 			}
 		});
 	}

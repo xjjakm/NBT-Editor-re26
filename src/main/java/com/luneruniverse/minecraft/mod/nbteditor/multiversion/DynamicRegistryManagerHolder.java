@@ -20,7 +20,6 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.Util;
 
-import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -38,8 +37,6 @@ public class DynamicRegistryManagerHolder {
 	private static volatile RegistryAccess clientManager;
 	private static volatile RegistryAccess serverManager;
 	
-	private static final Supplier<Reflection.MethodInvoker> RegistryLoader_loadFromResource =
-			Reflection.getOptionalMethod(RegistryDataLoader.class, "method_56515", MethodType.methodType(RegistryAccess.Frozen.class, ResourceManager.class, RegistryAccess.class, List.class));
 	private static CompletableFuture<RegistryAccess> loadDefaultManagerImpl() {
 		CompletableFuture<RegistryAccess> future = new CompletableFuture<>();
 		MixinLink.executeCrashableTask(() -> {
@@ -59,20 +56,16 @@ public class DynamicRegistryManagerHolder {
 			entries.addAll(RegistryDataLoader.DIMENSION_REGISTRIES);
 
 
-			RegistryAccess.Frozen dynamicRegistries = Version.<RegistryAccess.Frozen>newSwitch()
-					.range("1.21.2", null, () -> {
-						List<Registry.PendingTags<?>> tags = TagLoader.loadTagsForExistingRegistries(resourceManager, combinedRegistries.getLayer(RegistryLayer.STATIC));
-						RegistryAccess.Frozen preceding = combinedRegistries.getAccessForLoading(RegistryLayer.RELOADABLE);
-						List<HolderLookup.RegistryLookup<?>> loadedRegistries = TagLoader.buildUpdatedLookups(preceding, tags);
+			RegistryAccess.Frozen dynamicRegistries;
+			List<Registry.PendingTags<?>> tags = TagLoader.loadTagsForExistingRegistries(resourceManager, combinedRegistries.getLayer(RegistryLayer.STATIC));
+			RegistryAccess.Frozen preceding = combinedRegistries.getAccessForLoading(RegistryLayer.RELOADABLE);
+			List<HolderLookup.RegistryLookup<?>> loadedRegistries = TagLoader.buildUpdatedLookups(preceding, tags);
 
-                        try {
-                            return RegistryDataLoader.load(resourceManager, loadedRegistries, entries, Util.backgroundExecutor()).get();
-                        } catch (InterruptedException | ExecutionException e) {
-                            throw new RuntimeException(e);
-                        }
-                    })
-					.range("1.20.5", "1.21.1", () -> RegistryLoader_loadFromResource.get().invoke(null, resourceManager, combinedRegistries.compositeAccess(), entries))
-					.get();
+			try {
+				dynamicRegistries = RegistryDataLoader.load(resourceManager, loadedRegistries, entries, Util.backgroundExecutor()).get();
+			} catch (InterruptedException | ExecutionException e) {
+				throw new RuntimeException(e);
+			}
 			
 			future.complete(combinedRegistries.replaceFrom(RegistryLayer.RELOADABLE, dynamicRegistries).compositeAccess());
 		});

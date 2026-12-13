@@ -1,13 +1,12 @@
 package com.luneruniverse.minecraft.mod.nbteditor.misc;
 
-import java.util.Map;
-
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.shaders.MVDrawMode;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.shaders.MVShader;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.shaders.MVVertexFormat;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.shaders.MVVertexFormatElement;
+import net.minecraft.client.gui.GuiPipeline;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import java.util.Map;
 
 public class Shaders {
 	
@@ -18,7 +17,7 @@ public class Shaders {
 	
 	public static final MVShader POSITION_HSV = new MVShader.Builder(
 			"position_hsv", "gui_hsv", POSITION_HSV_VERTEX_FORMAT, MVDrawMode.QUADS, 0xC0000, false)
-			.withSnippet(() -> RenderPipelines.GUI_SNIPPET)
+			.withSnippet(() -> GuiPipeline.TEXTURED.pipeline())
 			.withTranslucentBlendFunc(true)
 			.build();
 	

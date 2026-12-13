@@ -1,18 +1,18 @@
 package com.luneruniverse.minecraft.mod.nbteditor.screens.containers;
 
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.Slot;
+
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.resources.Identifier;
-
-public class ClientScreenHandlerSlot extends Slot {
+public interface ClientScreenHandlerSlot {
 	
-	private static final Set<Thread> UNLOCKED_THREADS = Collections.synchronizedSet(new HashSet<>());
-	public static void unlockDuring(Runnable callback) {
+	Set<Thread> UNLOCKED_THREADS = Collections.synchronizedSet(new HashSet<>());
+	
+	static void unlockDuring(Runnable callback) {
 		UNLOCKED_THREADS.add(Thread.currentThread());
 		try {
 			callback.run();
@@ -21,54 +21,32 @@ public class ClientScreenHandlerSlot extends Slot {
 		}
 	}
 	
-	private ClientHandledScreen screen;
-	private Identifier texture;
-	
-	public ClientScreenHandlerSlot(Slot slot) {
-		super(slot.container, slot.getContainerSlot(), slot.x, slot.y);
-		this.index = slot.index;
+	static boolean isUnlocked() {
+		return UNLOCKED_THREADS.contains(Thread.currentThread());
 	}
 	
-	public void setScreen(ClientHandledScreen screen) {
-		this.screen = screen;
+	static void setScreen(Slot slot, ClientHandledScreen screen) {
+		((ClientScreenHandlerSlot) slot).nbteditor$setScreen(screen);
 	}
 	
-	public void setTexture(Identifier texture) {
-		this.texture = texture;
+	static void setTexture(Slot slot, Identifier texture) {
+		((ClientScreenHandlerSlot) slot).nbteditor$setTexture(texture);
 	}
 	
-	private boolean isBlocked() {
-		if (UNLOCKED_THREADS.contains(Thread.currentThread()))
+	static boolean isBlocked(Slot slot) {
+		if (isUnlocked())
 			return false;
-		
-		return screen.getLockedSlotsInfo().isBlocked(this, false);
+		ClientHandledScreen screen = ((ClientScreenHandlerSlot) slot).nbteditor$getScreen();
+		return screen != null && screen.getLockedSlotsInfo().isBlocked(slot, false);
 	}
 	
-	@Override
-	public boolean mayPlace(ItemStack stack) {
-		if (isBlocked())
-			return false;
-		return super.mayPlace(stack);
+	static Slot getHoveredSlot(AbstractContainerScreen<?> screen) {
+		return ClientContainerCompat26_4.getHoveredSlot(screen);
 	}
 	
-	@Override
-	public boolean mayPickup(Player playerEntity) {
-		if (isBlocked())
-			return false;
-		return super.mayPickup(playerEntity);
-	}
-	
-	// Prevent quick moving identical items into slot
-	@Override
-	public int getMaxStackSize() {
-		if (isBlocked())
-			return getItem().getCount();
-		return super.getMaxStackSize();
-	}
-	
-	@Override
-	public Identifier getNoItemIcon() {
-		return texture;
-	}
+	ClientHandledScreen nbteditor$getScreen();
+	void nbteditor$setScreen(ClientHandledScreen screen);
+	Identifier nbteditor$getTexture();
+	void nbteditor$setTexture(Identifier texture);
 	
 }

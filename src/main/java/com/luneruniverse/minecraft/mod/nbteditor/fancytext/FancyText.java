@@ -54,7 +54,7 @@ public class FancyText {
 		AtomicReference<String> insertion = new AtomicReference<>(null);
 		AtomicReference<FontDescription> font = new AtomicReference<>(null);
 		AtomicBoolean errors = new AtomicBoolean(false);
-		text.visit((partStyle, partText) -> {
+		text.visitUnbounded((partStyle, partText) -> {
 			if (!Objects.equals(partStyle.getClickEvent(), clickEvent.getPlain()) ||
 					!Objects.equals(partStyle.getHoverEvent(), hoverEvent.getPlain()) ||
 					!Objects.equals(partStyle.getInsertion(), insertion.getPlain()) ||

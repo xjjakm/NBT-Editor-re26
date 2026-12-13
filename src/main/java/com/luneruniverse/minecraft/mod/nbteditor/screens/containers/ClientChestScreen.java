@@ -89,6 +89,7 @@ public class ClientChestScreen extends ClientHandledScreen {
 		this.clearWidgets();
 		super.init();
 		leftPos += 87 / 2;
+		updateScreenPositions();
 		
 		nameField = new NamedTextFieldWidget(this.leftPos - 87, this.topPos, 83, 16) {
 			@Override
@@ -255,6 +256,7 @@ public class ClientChestScreen extends ClientHandledScreen {
 			return true;
 		}
 		
+		Slot hoveredSlot = ClientScreenHandlerSlot.getHoveredSlot(this);
 		if (hoveredSlot != null) {
 			boolean lockedSlot = (hoveredSlot.container == menu.getContainer() &&
 					dynamicItems.isSlotLocked(hoveredSlot.getContainerSlot()));
@@ -282,11 +284,11 @@ public class ClientChestScreen extends ClientHandledScreen {
 	}
 	
 	@Override
-	protected void slotClicked(Slot slot, int slotId, int button, ContainerInput actionType) {
+	public void nbteditor$handleSlotClick(Slot slot, int slotId, int button, ContainerInput actionType) {
 		if (navigationClicked)
 			return;
 		
-		super.slotClicked(slot, slotId, button, actionType);
+		super.nbteditor$handleSlotClick(slot, slotId, button, actionType);
 	}
 	@Override
 	public boolean allowEnchantmentCombine() {

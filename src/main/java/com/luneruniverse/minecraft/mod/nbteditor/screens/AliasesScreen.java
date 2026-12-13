@@ -3,7 +3,10 @@ package com.luneruniverse.minecraft.mod.nbteditor.screens;
 import com.luneruniverse.minecraft.mod.nbteditor.commands.ClientCommand;
 import com.luneruniverse.minecraft.mod.nbteditor.commands.ClientCommandGroup;
 import com.luneruniverse.minecraft.mod.nbteditor.commands.CommandHandler;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.*;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVTooltip;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.ScreenTexts;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.TextInst;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.commands.ClientCommandManager;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.ConfigScreen.Alias;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.configurable.*;
@@ -82,7 +85,6 @@ public class AliasesScreen extends TickableSupportingScreen {
 	}
 	
 	public void render(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
-		this.extractRenderState(MVDrawableHelper.getDrawContext(matrices),mouseX,mouseY,delta);
 		super.render(matrices, mouseX, mouseY, delta);
 	}
 	

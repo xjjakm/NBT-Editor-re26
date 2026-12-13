@@ -2,6 +2,7 @@ package com.luneruniverse.minecraft.mod.nbteditor.screens.configurable;
 
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawableHelper;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -47,7 +48,8 @@ public class ConfigValueSlider<T extends Number> extends AbstractSliderButton im
 	
 	@Override
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
+		GuiGraphicsExtractor graphics = MVDrawableHelper.getDrawContext(matrices);
+		MVDrawableHelper.withMouse(graphics, mouseX, mouseY, () -> super.extractRenderState(graphics));
 	}
 	
 	// There is no element focusing in configs, so onDrag is called for everything

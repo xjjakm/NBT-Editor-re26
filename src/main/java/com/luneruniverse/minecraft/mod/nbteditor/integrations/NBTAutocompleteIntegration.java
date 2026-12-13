@@ -188,7 +188,19 @@ public class NBTAutocompleteIntegration extends Integration {
 			name = name.substring("item/".length());
 			int shift = name.length();
 			SuggestionsBuilder builder = new SuggestionsBuilder(name + tag, 0);
-			return new ItemParser((MainUtil.client.getConnection() == null ? VanillaRegistries.createWorldLookup() : MainUtil.client.getConnection().registryAccess())).fillSuggestions(builder).thenApply(suggestions -> new Suggestions(shiftRange(suggestions.getRange(), -shift), suggestions.getList().stream()
+			ItemParser parser = new ItemParser((MainUtil.client.getConnection() == null ? VanillaRegistries.createWorldLookup() : MainUtil.client.getConnection().registryAccess()));
+			CompletableFuture<Suggestions> suggestionsFuture;
+			net.minecraft.commands.suggestions.SuggestionContext source =
+					MainUtil.client.getConnection().getSuggestionsProvider();
+			com.mojang.brigadier.context.CommandContext<net.minecraft.commands.suggestions.SuggestionContext> context =
+					new com.mojang.brigadier.context.CommandContext<>(source, name + tag,
+							java.util.Map.of(), null, null, java.util.List.of(), null, null, null, false);
+			try {
+				suggestionsFuture = parser.fillSuggestions(context, builder);
+			} catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+				suggestionsFuture = builder.buildFuture();
+			}
+			return suggestionsFuture.thenApply(suggestions -> new Suggestions(shiftRange(suggestions.getRange(), -shift), suggestions.getList().stream()
                     .map(suggestion -> shiftSuggestion(suggestion, -shift)).collect(Collectors.toList())));
 		}
 		// 2.0.1: loadFromName(name, input, builder, dispatchImmediately) → get(input, name, builder, suggestPath)

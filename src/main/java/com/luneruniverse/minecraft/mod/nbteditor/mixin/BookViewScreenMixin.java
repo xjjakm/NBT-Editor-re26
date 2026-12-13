@@ -79,8 +79,8 @@ public class BookViewScreenMixin extends Screen {
 	private void updateButtons(BookAccess contents) {
 		boolean editable = NBTEditorClient.SERVER_CONN.isEditingAllowed() && MVMisc.isWrittenBookContents(contents);
 		renderLogo = editable;
-		openBtn.visible = editable;
-		convertBtn.visible = editable;
+		MVMisc.setVisible(openBtn, editable);
+		MVMisc.setVisible(convertBtn, editable);
 	}
 	
 	@Inject(method = "init", at = @At("TAIL"))
@@ -97,8 +97,8 @@ public class BookViewScreenMixin extends Screen {
 		convertBtn = addRenderableWidget(MVMisc.newButton(16, 64 + 24, 100, 20, TextInst.translatable("nbteditor.book.convert"),
 				_ -> getReference(itemRef -> {
 					if (BookCommand.convertBookToWritable(itemRef)) {
-						openBtn.visible = false;
-						convertBtn.visible = false;
+						MVMisc.setVisible(openBtn, false);
+						MVMisc.setVisible(convertBtn, false);
 						onClose();
 					}
 				})));
@@ -123,7 +123,7 @@ public class BookViewScreenMixin extends Screen {
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
 	@Group(name = "render", min = 1)
-	private void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo info) {
+	private void render(GuiGraphicsExtractor context, CallbackInfo info) {
 		if (renderLogo)
 			MainUtil.renderLogo(MVDrawableHelper.getMatrices(context));
 	}

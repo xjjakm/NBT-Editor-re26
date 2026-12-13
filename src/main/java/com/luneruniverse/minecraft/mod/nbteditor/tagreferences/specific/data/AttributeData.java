@@ -1,25 +1,23 @@
 package com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data;
 
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.IdentifierInst;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Reflection;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.TextInst;
+import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.AttributeData.AttributeModifierData.AttributeModifierId;
+import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.AttributeData.AttributeModifierData.Operation;
+import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.AttributeData.AttributeModifierData.Slot;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+
 import java.lang.invoke.MethodType;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
-
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.IdentifierInst;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Reflection;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.TextInst;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
-import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.AttributeData.AttributeModifierData.AttributeModifierId;
-import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.AttributeData.AttributeModifierData.Operation;
-import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.AttributeData.AttributeModifierData.Slot;
-
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 
 public record AttributeData(Attribute attribute, double value, Optional<AttributeModifierData> modifierData) {
 	
@@ -88,9 +86,7 @@ public record AttributeData(Attribute attribute, double value, Optional<Attribut
 			private final boolean inThisVersion;
 			private Slot(String key, String minVersion, String maxVersion) {
 				this.name = TextInst.translatable(key);
-				this.inThisVersion = Version.<Boolean>newSwitch()
-						.range(minVersion, maxVersion, true)
-						.getOptionally().orElse(false);
+				this.inThisVersion = true;
 			}
 			private Slot(String key) {
 				this(key, null, null);
@@ -121,10 +117,7 @@ public record AttributeData(Attribute attribute, double value, Optional<Attribut
 		
 		public static class AttributeModifierId {
 			
-			public static final boolean ID_IS_IDENTIFIER = Version.<Boolean>newSwitch()
-					.range("1.21.0", null, true)
-					.range(null, "1.20.6", false)
-					.get();
+			public static final boolean ID_IS_IDENTIFIER = true;
 			
 			public static AttributeModifierId randomUUID() {
 				return new AttributeModifierId(UUID.randomUUID());

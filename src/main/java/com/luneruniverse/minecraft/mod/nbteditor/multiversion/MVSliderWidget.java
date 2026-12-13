@@ -7,7 +7,6 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.joml.Matrix3x2fStack;
 
 import java.util.function.Consumer;
@@ -36,7 +35,7 @@ public class MVSliderWidget extends MVButtonWidget {
 		return value;
 	}
 	public void setValue(double value) {
-		this.value = Mth.clamp(value, 0, 1);
+		this.value = Math.clamp(value, 0.0, 1.0);
 		onValue.accept(this.value);
 		setMessage(msg.get());
 	}
@@ -52,12 +51,13 @@ public class MVSliderWidget extends MVButtonWidget {
 			MVDrawableHelper.drawCenteredTextWithShadow(matrices, MainUtil.client.font, getMessage(),
 					x + width / 2, y + height / 2 - MainUtil.client.font.lineHeight / 2, -1);
 		} else {
-			new AbstractSliderButton(x, y, width, height, getMessage(), value) {
+			AbstractSliderButton fallbackSlider = new AbstractSliderButton(x, y, width, height, getMessage(), value) {
 				@Override
 				protected void updateMessage() {}
 				@Override
 				protected void applyValue() {}
-			}.extractRenderState(MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY, delta);
+			};
+			MVDrawableHelper.render(fallbackSlider, matrices, mouseX, mouseY, delta);
 		}
 	}
 	protected boolean renderSlider(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {

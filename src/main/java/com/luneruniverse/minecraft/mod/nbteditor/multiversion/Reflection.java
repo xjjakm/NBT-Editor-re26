@@ -1,5 +1,11 @@
 package com.luneruniverse.minecraft.mod.nbteditor.multiversion;
 
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.util.concurrent.UncheckedExecutionException;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.MappingResolver;
+
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -7,13 +13,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
-
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.util.concurrent.UncheckedExecutionException;
-
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.MappingResolver;
 
 public class Reflection {
 	
@@ -108,7 +107,38 @@ public class Reflection {
 	public static class MethodInvoker {
 		private final Method method;
 		public MethodInvoker(Class<?> clazz, String method, MethodType type) throws Exception {
-			this.method = clazz.getDeclaredMethod(method, type.parameterArray());
+			this(clazz, method, type, false);
+		}
+		public MethodInvoker(Class<?> clazz, String method, MethodType type, boolean ignoreParameterTypes) throws Exception {
+			if (!ignoreParameterTypes) {
+				this.method = clazz.getDeclaredMethod(method, type.parameterArray());
+			} else {
+				String runtimeName = mappings.mapMethodName("intermediary",
+						mappings.unmapClassName("intermediary", clazz.getName()), method, null);
+				Method match = null;
+				for (Method candidate : clazz.getDeclaredMethods()) {
+					if (!candidate.getName().equals(runtimeName)
+							|| candidate.getParameterCount() != type.parameterCount())
+						continue;
+					Class<?>[] params = candidate.getParameterTypes();
+					boolean compatible = true;
+					for (int i = 0; i < params.length; i++) {
+						Class<?> expected = type.parameterType(i);
+						if (expected != Object.class && !expected.isAssignableFrom(params[i])) {
+							compatible = false;
+							break;
+						}
+					}
+					if (compatible) {
+						if (match != null)
+							throw new NoSuchMethodException("Ambiguous methods named " + runtimeName);
+						match = candidate;
+					}
+				}
+				if (match == null)
+					throw new NoSuchMethodException("No compatible method named " + runtimeName);
+				this.method = match;
+			}
 			this.method.setAccessible(true);
 			if (!type.returnType().isAssignableFrom(this.method.getReturnType())) {
 				throw new NoSuchMethodException("Mismatched return types! Expected " + type.returnType().getName() +
@@ -162,8 +192,11 @@ public class Reflection {
 		return mappings.mapMethodName("intermediary", mappings.unmapClassName("intermediary", clazz.getName()), method, getIntermediaryDescriptor(type));
 	}
 	public static MethodInvoker getMethod(Class<?> clazz, String method, MethodType type) {
+		return getMethod(clazz, method, type, false);
+	}
+	public static MethodInvoker getMethod(Class<?> clazz, String method, MethodType type, boolean ignoreParameterTypes) {
 		try {
-			return new MethodInvoker(clazz, getMethodName(clazz, method, type), type);
+			return new MethodInvoker(clazz, method, type, ignoreParameterTypes);
 		} catch (Exception e) {
 			throw new RuntimeException("Error getting method", e);
 		}
@@ -173,6 +206,9 @@ public class Reflection {
 	}
 	public static Supplier<MethodInvoker> getOptionalMethod(Class<?> clazz, String method, MethodType type) {
 		return jitSupplier(() -> getMethod(clazz, method, type));
+	}
+	public static Supplier<MethodInvoker> getOptionalMethodIgnoringParams(Class<?> clazz, String method, MethodType type) {
+		return jitSupplier(() -> getMethod(clazz, method, type, true));
 	}
 	
 	

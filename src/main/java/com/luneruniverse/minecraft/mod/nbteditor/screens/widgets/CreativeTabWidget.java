@@ -1,23 +1,18 @@
 package com.luneruniverse.minecraft.mod.nbteditor.screens.widgets;
 
-import java.awt.Point;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.*;
+import com.luneruniverse.minecraft.mod.nbteditor.screens.ConfigScreen;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3x2fStack;
+
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
-
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.IdentifierInst;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawable;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawableHelper;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVElement;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVTooltip;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
-import com.luneruniverse.minecraft.mod.nbteditor.screens.ConfigScreen;
-
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.resources.Identifier;
-import org.joml.Matrix3x2fStack;
 
 public class CreativeTabWidget implements MVDrawable, MVElement {
 	
@@ -29,6 +24,9 @@ public class CreativeTabWidget implements MVDrawable, MVElement {
 		if (!tabs.isEmpty()) {
 			GroupWidget group = new GroupWidget() {
 				@Override
+				public void extractRenderState(GuiGraphicsExtractor graphics) {
+				    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+				}
 				public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 					MVTooltip.setOneTooltip(true, false);
 					super.extractRenderState(matrices, mouseX, mouseY, delta);
@@ -44,10 +42,7 @@ public class CreativeTabWidget implements MVDrawable, MVElement {
 		}
 	}
 	
-	public static final int WIDTH = Version.<Integer>newSwitch()
-			.range("1.19.3", null, 26)
-			.range(null, "1.19.2", 28)
-			.get();
+	public static final int WIDTH = 26;
 	public static final int HEIGHT = 32;
 	
 	private static final Identifier TEXTURE_TOP;
@@ -55,20 +50,10 @@ public class CreativeTabWidget implements MVDrawable, MVElement {
 	private static final int V_TOP;
 	private static final int V_BOTTOM;
 	static {
-		if (Version.<Boolean>newSwitch()
-				.range("1.20.2", null, true)
-				.range(null, "1.20.1", false)
-				.get()) {
-			TEXTURE_TOP = IdentifierInst.of("nbteditor", "textures/gui/sprites/container/creative_inventory/tab_top_unselected.png");
-			TEXTURE_BOTTOM = IdentifierInst.of("nbteditor", "textures/gui/sprites/container/creative_inventory/tab_bottom_unselected.png");
-			V_TOP = 0;
-			V_BOTTOM = 0;
-		} else {
-			TEXTURE_TOP = IdentifierInst.of("textures/gui/container/creative_inventory/tabs.png");
-			TEXTURE_BOTTOM = IdentifierInst.of("textures/gui/container/creative_inventory/tabs.png");
-			V_TOP = 0;
-			V_BOTTOM = 64;
-		}
+		TEXTURE_TOP = IdentifierInst.of("nbteditor", "textures/gui/sprites/container/creative_inventory/tab_top_unselected.png");
+		TEXTURE_BOTTOM = IdentifierInst.of("nbteditor", "textures/gui/sprites/container/creative_inventory/tab_bottom_unselected.png");
+		V_TOP = 0;
+		V_BOTTOM = 0;
 	}
 	
 	private final boolean bottom;
@@ -88,13 +73,13 @@ public class CreativeTabWidget implements MVDrawable, MVElement {
 	}
 	
 	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		MVDrawableHelper.drawTexture(matrices, bottom ? TEXTURE_BOTTOM : TEXTURE_TOP, x, y + (bottom ? 0 : 2), 0, bottom ? V_BOTTOM : V_TOP, WIDTH, 32);
 		
-		int xOffset = Version.<Integer>newSwitch()
-				.range("1.19.3", null, 5)
-				.range(null, "1.19.2", 6)
-				.get();
+		int xOffset = 5;
 		MVDrawableHelper.renderItem(matrices, 100.0F, false, item, x + xOffset, y + (bottom ? 5 : 11));
 		
 		if (isMouseOver(mouseX, mouseY))

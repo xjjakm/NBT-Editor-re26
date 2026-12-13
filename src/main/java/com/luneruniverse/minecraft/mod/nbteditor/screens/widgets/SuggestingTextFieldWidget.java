@@ -1,30 +1,24 @@
 package com.luneruniverse.minecraft.mod.nbteditor.screens.widgets;
 
-import java.awt.Point;
-import java.lang.invoke.MethodType;
+import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawableHelper;
+import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.CommandSuggestions;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
+import org.joml.Matrix3x2fStack;
+
+import java.awt.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
-
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawableHelper;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Reflection;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
-import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
-import com.mojang.brigadier.ParseResults;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.gui.components.CommandSuggestions;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.input.KeyEvent;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.Component;
-import org.joml.Matrix3x2fStack;
 
 public class SuggestingTextFieldWidget extends NamedTextFieldWidget {
 	
@@ -49,7 +43,9 @@ public class SuggestingTextFieldWidget extends NamedTextFieldWidget {
 					this.pendingSuggestions.thenAccept((s) -> {
 						if (!this.pendingSuggestions.isDone())
 							return;
-						updateUsageInfo(currentParse,s);
+						this.suggestions = null;
+						if (SuggestingTextFieldWidget.this.isMultiFocused() && MainUtil.client.options.autoSuggestions().get())
+							this.showSuggestions(false);
 					});
 				}
 			}
@@ -58,7 +54,6 @@ public class SuggestingTextFieldWidget extends NamedTextFieldWidget {
 				return FormattedCharSequence.forward(original, Style.EMPTY);
 			}
 		};
-		suggestor.currentParse = new ParseResults<>(null);
 		
 		setResponder(null);
 	}
@@ -87,18 +82,16 @@ public class SuggestingTextFieldWidget extends NamedTextFieldWidget {
 		return this;
 	}
 	
-	private static final Supplier<Reflection.MethodInvoker> ChatInputSuggestor_render =
-			Reflection.getOptionalMethod(CommandSuggestions.class, "method_23923", MethodType.methodType(void.class, PoseStack.class, int.class, int.class));
 	@Override
+	public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+	    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		if (!isDropdownOnly())
 			super.extractRenderState(matrices, mouseX, mouseY, delta);
 		matrices.pushMatrix();
 		matrices.translate(0, 0);
-		Version.newSwitch()
-				.range("1.20.0", null, () -> suggestor.extractRenderState(MVDrawableHelper.getDrawContext(matrices), mouseX, mouseY))
-				.range(null, "1.19.4", () -> ChatInputSuggestor_render.get().invoke(suggestor, matrices, mouseX, mouseY))
-				.run();
+		suggestor.extractRenderState(MVDrawableHelper.getDrawContext(matrices));
 		matrices.popMatrix();
 	}
 	@Override

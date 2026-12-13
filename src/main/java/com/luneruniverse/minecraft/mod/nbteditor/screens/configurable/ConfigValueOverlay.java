@@ -1,7 +1,6 @@
 package com.luneruniverse.minecraft.mod.nbteditor.screens.configurable;
 
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVButtonWidget;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVDrawableHelper;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.TextInst;
 import com.luneruniverse.minecraft.mod.nbteditor.screens.widgets.SelectionOverlay;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
@@ -66,7 +65,7 @@ public class ConfigValueOverlay<T> extends MVButtonWidget implements ConfigValue
 	@Override
 	public void renderButton(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		super.renderButton(matrices, mouseX, mouseY, delta);
-		if (isHoveredOrFocused() && value instanceof ConfigTooltipSupplier)
+		if (isHighlighted() && value instanceof ConfigTooltipSupplier)
 			((ConfigTooltipSupplier) value).getTooltip().render(matrices, mouseX, mouseY);
 	}
 	

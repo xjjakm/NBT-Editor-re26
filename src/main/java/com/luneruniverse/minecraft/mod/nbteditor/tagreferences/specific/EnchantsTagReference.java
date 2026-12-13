@@ -2,7 +2,6 @@ package com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific;
 
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVComponentType;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.MVMisc;
-import com.luneruniverse.minecraft.mod.nbteditor.multiversion.Version;
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.general.ComponentTagReference;
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.general.TagReference;
 import com.luneruniverse.minecraft.mod.nbteditor.tagreferences.specific.data.Enchants;
@@ -16,19 +15,17 @@ import java.util.stream.Collectors;
 public class EnchantsTagReference implements TagReference<Enchants, ItemStack> {
 	
 	private static TagReference<Enchants, ItemStack> getEnchantsTagRef(String tag, MVComponentType<ItemEnchantments> component) {
-		return Version.<TagReference<Enchants, ItemStack>>newSwitch()
-				.range("1.20.5", null, () -> new ComponentTagReference<>(component,
-						null,
-						componentValue -> componentValue == null ? new Enchants() : new Enchants(componentValue.entrySet().stream()
-								// Preserve the original Holder to avoid creating unserializable Holder.Direct instances
-								.map(entry -> new Enchants.EnchantWithLevel(entry.getKey(), entry.getIntValue())).collect(Collectors.toList())),
-						(componentValue, enchants) -> (ItemEnchantments) MVMisc.withEnchantments(componentValue,
-								// Use the preserved Holder directly instead of recreating via wrapAsHolder
-								new Object2IntOpenHashMap<>(enchants.enchants().stream().collect(Collectors.toMap(
-										Enchants.EnchantWithLevel::enchantHolder,
-										enchant -> Math.min(255, enchant.level()),
-										Math::max))))))
-				.get();
+		return new ComponentTagReference<>(component,
+				null,
+				componentValue -> componentValue == null ? new Enchants() : new Enchants(componentValue.entrySet().stream()
+						// Preserve the original Holder to avoid creating unserializable Holder.Direct instances
+						.map(entry -> new Enchants.EnchantWithLevel(entry.getKey(), entry.getIntValue())).collect(Collectors.toList())),
+				(componentValue, enchants) -> (ItemEnchantments) MVMisc.withEnchantments(componentValue,
+						// Use the preserved Holder directly instead of recreating via wrapAsHolder
+						new Object2IntOpenHashMap<>(enchants.enchants().stream().collect(Collectors.toMap(
+								Enchants.EnchantWithLevel::enchantHolder,
+								enchant -> Math.min(255, enchant.level()),
+								Math::max)))));
 	}
 	
 	private static final TagReference<Enchants, ItemStack> ENCHANTMENTS = getEnchantsTagRef("Enchantments", MVComponentType.ENCHANTMENTS);

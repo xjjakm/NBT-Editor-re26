@@ -100,7 +100,7 @@ public class ConfigValueDropdown<T> extends MVButtonWidget implements ConfigValu
 					((ConfigTooltipSupplier) option).getTooltip().render(matrices, mouseX, mouseY);
 			}
 		}
-		if (isHoveredOrFocused() && value instanceof ConfigTooltipSupplier)
+		if (isHighlighted() && value instanceof ConfigTooltipSupplier)
 			((ConfigTooltipSupplier) value).getTooltip().render(matrices, mouseX, mouseY);
 		
 		matrices.popMatrix();

@@ -1,7 +1,7 @@
 package com.luneruniverse.minecraft.mod.nbteditor.screens.widgets;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -9,7 +9,7 @@ import org.joml.Matrix3x2fc;
 import org.jspecify.annotations.Nullable;
 
 public record HSVColorAreaRenderState(
-		RenderPipeline pipeline,
+		GuiPipeline pipeline,
 		TextureSetup textureSetup,
 		Matrix3x2fc pose,
 		int x0,
@@ -22,7 +22,7 @@ public record HSVColorAreaRenderState(
 ) implements GuiElementRenderState {
 
 	public HSVColorAreaRenderState(
-			final RenderPipeline pipeline,
+			final GuiPipeline pipeline,
 			final TextureSetup textureSetup,
 			final Matrix3x2fc pose,
 			final int x0,

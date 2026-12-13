@@ -26,7 +26,7 @@ public class ChatScreenMixin {
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
 	@Group(name = "render", min = 1)
-	private void render(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta, CallbackInfo info) {
+	private void render(GuiGraphicsExtractor context, CallbackInfo info) {
 		MixinLink.renderChatLimitWarning((ChatScreen) (Object) this, MVDrawableHelper.getMatrices(context));
 	}
 	

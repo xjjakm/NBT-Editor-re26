@@ -1,11 +1,10 @@
 package com.luneruniverse.minecraft.mod.nbteditor.multiversion.shaders;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
-import net.minecraft.client.renderer.RenderPipelines;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +29,7 @@ public class MVShader3 extends MVShader {
 		if (builder.isTranslucentBlendFunc())
 			pipelineBuilder.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT));
 		
-		pipeline = RenderPipelines.register(pipelineBuilder.build());
+		pipeline = pipelineBuilder.build();
 		format = (VertexFormat) builder.getVertexFormat().getInternalValue();
 		topology = (PrimitiveTopology) builder.getDrawMode().getInternalValue();
 		

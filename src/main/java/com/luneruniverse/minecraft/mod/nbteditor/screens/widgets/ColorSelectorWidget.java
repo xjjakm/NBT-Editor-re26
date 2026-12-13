@@ -4,11 +4,11 @@ import com.luneruniverse.minecraft.mod.nbteditor.misc.Shaders;
 import com.luneruniverse.minecraft.mod.nbteditor.multiversion.*;
 import com.luneruniverse.minecraft.mod.nbteditor.util.MainUtil;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.joml.Matrix3x2fStack;
 
 import java.awt.*;
@@ -56,6 +56,9 @@ public class ColorSelectorWidget extends GroupWidget {
 	
 	private class ColorArea implements MVDrawable, MVElement {
 		@Override
+		public void extractRenderState(GuiGraphicsExtractor graphics) {
+		    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+		}
 		public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 			MainUtil.fillShader(matrices, Shaders.POSITION_HSV, hueValue, x, y, areaSize, areaSize);
 		}
@@ -70,8 +73,8 @@ public class ColorSelectorWidget extends GroupWidget {
 		public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
 			if (click.button() != InputConstants.MOUSE_BUTTON_LEFT)
 				return false;
-			double mouseX = Mth.clamp(click.x(), x, x + areaSize);
-			double mouseY = Mth.clamp(click.y(), y, y + areaSize);
+			double mouseX = Math.clamp(click.x(), (double) x, (double) (x + areaSize));
+			double mouseY = Math.clamp(click.y(), (double) y, (double) (y + areaSize));
 			color = Color.HSBtoRGB(hueValue / 360.0f, (float) (mouseX - x) / areaSize, 1 - (float) (mouseY - y) / areaSize);
 			field.setValue("#" + String.format("%08X", color).substring(2, 8)); // Calls onColor
 			return true;
@@ -133,6 +136,9 @@ public class ColorSelectorWidget extends GroupWidget {
 	}
 	
 	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+	    extractRenderState(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+	}
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		super.extractRenderState(matrices, mouseX, mouseY, delta);
 		MVDrawableHelper.fill(matrices, x + areaSize + 4, y, x + areaSize + 4 + areaSize / 2, y + areaSize, color | 0xFF000000);

@@ -21,12 +21,6 @@ public class MVButtonWidget extends AbstractButton {
 		super(x, y, width, height, text);
 		this.onPress = onPress;
 		this.tooltip = tooltip;
-		if (tooltip != null) {
-			Version.newSwitch()
-					.range("1.19.3", null, () -> setTooltip(tooltip.toNewTooltip()))
-					.range(null, "1.19.2", () -> {})
-					.run();
-		}
 	}
 	public MVButtonWidget(int x, int y, int width, int height, Component text, PressAction onPress) {
 		this(x, y, width, height, text, onPress, null);
@@ -42,8 +36,16 @@ public class MVButtonWidget extends AbstractButton {
 		defaultButtonNarrationText(builder);
 	}
 	
+	@Override
+	protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics) {
+		// Vanilla positions widget tooltips from the widget's (possibly panel-local) rectangle,
+		// which is wrong inside translated/scrolled panels. Render at the actual mouse position instead.
+		if (tooltip != null && !tooltip.isEmpty() && isHovered())
+			tooltip.render(MVDrawableHelper.getMatrices(graphics), graphics.mouseX(), graphics.mouseY());
+	}
+	
 	public void extractRenderState(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(MVDrawableHelper.getDrawContext(matrices),mouseX,mouseY,delta);
+		MVDrawableHelper.render(this, matrices, mouseX, mouseY, delta);
 	}
 	public void method_25394(Matrix3x2fStack matrices, int mouseX, int mouseY, float delta) {
 		extractRenderState(matrices, mouseX, mouseY, delta);
@@ -55,8 +57,8 @@ public class MVButtonWidget extends AbstractButton {
 		this.extractDefaultLabel(MVDrawableHelper.getDrawContext(matrices).textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
 	}
 	@Override
-	public void extractContents(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-		renderButton(MVDrawableHelper.getMatrices(context), mouseX, mouseY, delta);
+	public void extractContents(GuiGraphicsExtractor context) {
+		renderButton(MVDrawableHelper.getMatrices(context), context.mouseX(), context.mouseY(), context.partialTicks());
 	}
 
 	

@@ -91,11 +91,11 @@ public class ContainerScreen<L extends LocalNBT> extends ClientHandledScreen {
 	}
 	
 	@Override
-	protected void slotClicked(Slot slot, int slotId, int button, ContainerInput actionType) {
+	public void nbteditor$handleSlotClick(Slot slot, int slotId, int button, ContainerInput actionType) {
 		if (navigationClicked)
 			return;
 		
-		super.slotClicked(slot, slotId, button, actionType);
+		super.nbteditor$handleSlotClick(slot, slotId, button, actionType);
 	}
 	@Override
 	public boolean allowEnchantmentCombine() {
@@ -133,6 +133,7 @@ public class ContainerScreen<L extends LocalNBT> extends ClientHandledScreen {
 			return true;
 		}
 		
+		Slot hoveredSlot = ClientScreenHandlerSlot.getHoveredSlot(this);
 		if (hoveredSlot != null && (hoveredSlot.index < numSlots || hoveredSlot.container != this.menu.getContainer())) {
 			if (keyInput.key() != InputConstants.KEY_DELETE || !getLockedSlotsInfo().isBlocked(hoveredSlot, true)) {
 				if (handleKeybind(keyInput.key(), hoveredSlot, () -> show(ref), slot -> getContainerRef(slot.getContainerSlot())))
