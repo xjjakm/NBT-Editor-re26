@@ -7,7 +7,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix3x2fStack;
-import org.lwjgl.opengl.GL20;
 
 import java.lang.reflect.Proxy;
 import java.util.Arrays;
@@ -125,15 +124,12 @@ public class MVTooltip {
 		
 		// Undo translations and render at actual position
 		// This allows Screen#renderTooltip to adjust for window height
+		// The tooltip is drawn later with an identity pose, so the local mouse position must be
+		// converted to screen coordinates using the current pose translation (panels translate their children)
+		int x = mouseX + Math.round(matrices.m20);
+		int y = mouseY + Math.round(matrices.m21);
 		matrices.pushMatrix();
-		boolean scissor = MVGlStateManager.isScissorEnabled();
-		if (scissor)
-			GL20.glDisable(GL20.GL_SCISSOR_TEST);
-		
-		MVDrawableHelper.renderTooltip(matrices, lines, mouseX, mouseY);
-		
-		if (scissor)
-			GL20.glEnable(GL20.GL_SCISSOR_TEST);
+		MVDrawableHelper.renderTooltip(matrices, lines, x, y);
 		matrices.popMatrix();
 	}
 	

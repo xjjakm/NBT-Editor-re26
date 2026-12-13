@@ -14,16 +14,27 @@ import org.spongepowered.asm.mixin.injection.Group;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerGamePacketListenerImpl.class)
 public class ServerGamePacketListenerImplMixin {
 	@Shadow
 	public ServerPlayer player;
 
-    @Redirect(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;hasInfiniteMaterials()Z"))
+	@Redirect(method = "handleSetCreativeModeSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;hasInfiniteMaterials()Z"))
 	@Group(name = "onCreativeInventoryAction_isInCreativeMode", min = 1)
 	private boolean onCreativeInventoryAction_isInCreativeMode(ServerPlayer player) {
 		return player.hasInfiniteMaterials() || ServerMVMisc.hasPermissionLevel(player, 2);
+	}
+	
+	/**
+	 * 26.4 在协议层（GameProtocols.HAS_INFINITE_MATERIALS）用本方法的返回值做校验，
+	 * 非创造模式会直接抛 SkipPacketDecoderException，包根本到不了 handleSetCreativeModeSlot。
+	 */
+	@Inject(method = "hasInfiniteMaterials", at = @At("HEAD"), cancellable = true)
+	private void nbteditor$hasInfiniteMaterials(CallbackInfoReturnable<Boolean> cir) {
+		if (!player.hasInfiniteMaterials() && ServerMVMisc.hasPermissionLevel(player, 2))
+			cir.setReturnValue(true);
 	}
 	
 	@Inject(method = "handleContainerClick", at = @At("HEAD"))
