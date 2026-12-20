@@ -41,7 +41,7 @@
   "accessWidener": "nbteditor.accesswidener",
 
   "depends": {
-    "minecraft": "26.4",
+    "minecraft": "26.4.1",
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
     "java": ">=25"
